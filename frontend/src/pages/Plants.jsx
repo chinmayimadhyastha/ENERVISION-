@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  BatteryCharging,
   CalendarDays,
   Factory,
-  LayoutGrid,
   MapPinned,
   Rows3,
   Search,
   Sun,
   Wind,
   X,
-  Zap,
 } from 'lucide-react'
 
 import { getPlants, referenceData } from '../services/api.js'
@@ -200,93 +197,67 @@ export default function Plants() {
         generation come directly from the backend registry; coordinates are shown only where the backend provides them.
       </DemoNotice>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-stretch">
         <StatCard
           label="Assets in view"
           value={totals.count}
           tone="brand"
           icon={<Factory className="h-4 w-4" />}
           hint={`${totals.solarCount} solar · ${totals.windCount} wind`}
+          className="flex flex-col justify-between"
         />
-        <StatCard
-          label="Capacity in view"
-          value={totals.cap ? totals.cap / 1000 : null}
-          decimals={2}
-          unit="GW"
-          tone="solar"
-          icon={<BatteryCharging className="h-4 w-4" />}
-          hint={`${formatPower(totals.solarCap, 0)} solar · ${formatPower(totals.windCap, 0)} wind`}
-        />
-        <StatCard
-          label="Latest daily generation"
-          value={totals.gen || null}
-          decimals={2}
-          unit="MU/day"
-          tone="wind"
-          icon={<Zap className="h-4 w-4" />}
-          hint="sum of latest observed plant days"
-        />
-        <StatCard
-          label="Mapped coordinates"
-          value={totals.mapped}
-          tone="emerald"
-          icon={<MapPinned className="h-4 w-4" />}
-          hint={`${totals.count - totals.mapped} without coordinates`}
-        />
-      </div>
 
-      {/* Filters */}
-      <Card className="p-4">
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
-          <label className="block">
-            <span className="eyebrow mb-1.5 block">Search</span>
-            <span className="relative block">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-graphite-500" />
-              <input
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })
-                }}
-                placeholder="Plant, district, owner…"
-                className="ev-input py-2 pl-9"
-              />
-              {search ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearch('')
-                    setParams({}, { replace: true })
+        {/* Filters */}
+        <Card className="p-4 flex flex-col justify-between">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+            <label className="block">
+              <span className="eyebrow mb-1.5 block">Search</span>
+              <span className="relative block">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b6a5f]" />
+                <input
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value)
+                    setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })
                   }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-graphite-500 hover:text-white"
-                  aria-label="Clear search"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              ) : null}
-            </span>
-          </label>
-          <Select
-            label="Source"
-            value={filters.type}
-            onChange={(e) => setFilters((f) => ({ ...f, type: e.target.value }))}
-            options={referenceData.types}
-          />
-          <Select
-            label="District"
-            value={filters.district}
-            onChange={(e) => setFilters((f) => ({ ...f, district: e.target.value }))}
-            options={districtOptions}
-          />
-          <Select
-            label="Sort"
-            value={filters.sort}
-            onChange={(e) => setFilters((f) => ({ ...f, sort: e.target.value }))}
-            options={referenceData.sorts}
-          />
-        </div>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+                  placeholder="Plant, district, owner…"
+                  className="ev-input py-2 pl-9"
+                />
+                {search ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch('')
+                      setParams({}, { replace: true })
+                    }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#6b6a5f] hover:text-[#142118]"
+                    aria-label="Clear search"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                ) : null}
+              </span>
+            </label>
+            <Select
+              label="Source"
+              value={filters.type}
+              onChange={(e) => setFilters((f) => ({ ...f, type: e.target.value }))}
+              options={referenceData.types}
+            />
+            <Select
+              label="District"
+              value={filters.district}
+              onChange={(e) => setFilters((f) => ({ ...f, district: e.target.value }))}
+              options={districtOptions}
+            />
+            <Select
+              label="Sort"
+              value={filters.sort}
+              onChange={(e) => setFilters((f) => ({ ...f, sort: e.target.value }))}
+              options={referenceData.sorts}
+            />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#e4decb] pt-2.5">
             <button
               type="button"
               onClick={() => {
@@ -294,16 +265,16 @@ export default function Plants() {
                 setSearch('')
                 setParams({}, { replace: true })
               }}
-              className="text-[11px] font-semibold text-graphite-400 underline-offset-2 hover:text-white hover:underline"
+              className="text-[11px] font-semibold text-[#4f5147] underline-offset-2 hover:text-[#142118] hover:underline"
             >
               Reset filters
             </button>
+            <p className="font-mono text-[11px] text-[#4f5147]">
+              {totals.count} / {rows.length} assets matched
+            </p>
           </div>
-          <p className="font-mono text-[11px] text-graphite-400">
-            {totals.count} / {rows.length} assets matched
-          </p>
-        </div>
-      </Card>
+        </Card>
+      </div>
 
       {loading ? (
         <LoadingState variant="chart" />
