@@ -2,14 +2,14 @@ import { cx } from '../../utils/format.js'
 import { useCountUp } from '../../hooks/useCountUp.js'
 
 const TONES = {
-  brand: 'bg-brand-400/10 text-brand-300',
-  solar: 'bg-solar-400/10 text-solar-300',
-  wind: 'bg-wind-400/10 text-wind-300',
-  violet: 'bg-violet-400/10 text-violet-300',
-  rose: 'bg-rose-400/10 text-rose-300',
-  emerald: 'bg-emerald-400/10 text-emerald-300',
-  slate: 'bg-white/5 text-graphite-300',
-  neutral: 'bg-white/5 text-graphite-300',
+  brand: 'bg-brand-50 text-brand-600',
+  solar: 'bg-amber-50 text-amber-600',
+  wind: 'bg-sky-50 text-sky-600',
+  violet: 'bg-violet-50 text-violet-600',
+  rose: 'bg-rose-50 text-rose-600',
+  emerald: 'bg-brand-50 text-brand-600',
+  slate: 'bg-slate-100 text-slate-600',
+  neutral: 'bg-slate-100 text-slate-600',
 }
 
 /** Labelled metric row, used inside detail panels and cards. */
@@ -23,22 +23,22 @@ export default function MetricCard({ label, value, unit, icon, tone = 'slate', h
   return (
     <div
       className={cx(
-        'flex items-center gap-3 rounded-lg border border-graphite-700/70 bg-graphite-850/60 px-3.5 py-3',
+        'flex items-center gap-3 rounded-md border border-slate-200 bg-slate-50/70 px-3.5 py-3',
         className,
       )}
     >
       {icon ? (
-        <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', TONES[tone] || TONES.slate)}>
+        <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-md', TONES[tone] || TONES.slate)}>
           {icon}
         </span>
       ) : null}
       <div className="min-w-0">
-        <p className="eyebrow">{label}</p>
-        <p className="mt-0.5 truncate font-display text-[15px] font-bold tabular-nums text-white">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">{label}</p>
+        <p className="mt-0.5 truncate font-display text-[15px] font-bold tabular-nums text-slate-900">
           {shown}
-          {unit ? <span className="ml-1 text-xs font-semibold text-graphite-400">{unit}</span> : null}
+          {unit ? <span className="ml-1 text-xs font-semibold text-slate-500">{unit}</span> : null}
         </p>
-        {hint ? <p className="text-[11px] text-graphite-400">{hint}</p> : null}
+        {hint ? <p className="text-[11px] text-slate-500">{hint}</p> : null}
       </div>
     </div>
   )

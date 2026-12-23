@@ -43,8 +43,8 @@ export function PlantGlyph({ type, className = '' }) {
   return (
     <span
       className={cx(
-        'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset',
-        isWind ? 'bg-wind-400/10 text-wind-300 ring-wind-400/20' : 'bg-solar-400/10 text-solar-300 ring-solar-400/20',
+        'flex h-9 w-9 shrink-0 items-center justify-center rounded-md ring-1 ring-inset',
+        isWind ? 'bg-sky-50 text-sky-700 ring-sky-200' : 'bg-amber-50 text-amber-700 ring-amber-200',
         className,
       )}
     >

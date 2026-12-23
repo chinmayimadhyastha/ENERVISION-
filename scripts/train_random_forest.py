@@ -56,6 +56,13 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 BASE = Path(__file__).resolve().parent.parent
 
+
+def _repo_rel(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(BASE.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
 DATA = BASE / "data/final/plant_features_dataset.csv"
 MODEL = BASE / "models/random_forest_model.pkl"
 RESULTS = BASE / "data/results"
@@ -327,10 +334,10 @@ def main() -> int:
         "feature_importance": {
             "sum": importance_sum,
             "count": int(len(importance)),
-            "report": str(args.importance_out),
+            "report": _repo_rel(args.importance_out),
         },
-        "artifact": str(args.model_out),
-        "metrics_report": str(args.metrics_out),
+        "artifact": _repo_rel(args.model_out),
+        "metrics_report": _repo_rel(args.metrics_out),
         "note": (
             "New leakage-free 24-feature baseline. Not comparable to the historical "
             "25-feature Random Forest metrics because the feature contract changed."

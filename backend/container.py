@@ -108,10 +108,8 @@ class ServiceContainer:
             "future_weather": self.weather.availability_summary(),
             "reports": report_status,
             "limitations": [
-                "No future weather provider is integrated; no future forecast is "
-                "fabricated.",
+                self.weather.availability_summary()["message"],
                 "All outputs are daily (MU/day). No hourly output exists.",
-                "Confidence values are null because no calibrated probabilistic model "
-                "exists.",
+                "Probabilistic P10/P50/P90 intervals are empirical on held-out historical splits; future coverage is not guaranteed.",
             ],
         }

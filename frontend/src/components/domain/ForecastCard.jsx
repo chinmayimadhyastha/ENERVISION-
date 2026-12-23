@@ -34,13 +34,13 @@ export default function ForecastCard({ forecast, title = 'Daily Forecast', showP
       <div className="min-w-0">
         <p className="eyebrow">{title}</p>
         <div className="mt-1 flex items-center gap-2">
-          <h3 className="truncate font-display text-base font-bold text-white">
+          <h3 className="truncate font-display text-base font-bold text-slate-900">
             {showPlant ? plant?.name : 'Selected plant'}
           </h3>
           {plant?.type ? <PlantTypeBadge type={plant.type} size="sm" withIcon={false} /> : null}
         </div>
       </div>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-graphite-700 bg-graphite-900/70 text-brand-300">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-brand-200 bg-brand-50 text-brand-600">
         <Zap className="h-4 w-4" />
       </span>
     </div>
@@ -52,14 +52,14 @@ export default function ForecastCard({ forecast, title = 'Daily Forecast', showP
       body: 'The API did not return a prediction for this plant and horizon.',
     }
     return (
-      <div className={cx('panel relative overflow-hidden p-5', className)}>
+      <div className={cx('relative overflow-hidden rounded-lg border border-slate-200 bg-white p-5 shadow-sm', className)}>
         {header}
-        <div className="relative mt-4 rounded-lg border border-solar-400/25 bg-solar-400/[0.06] p-4">
-          <p className="flex items-center gap-1.5 font-display text-sm font-semibold text-solar-200">
+        <div className="relative mt-4 rounded-md border border-amber-200 bg-amber-50 p-4">
+          <p className="flex items-center gap-1.5 font-display text-sm font-semibold text-amber-800">
             <AlertTriangle className="h-4 w-4" />
             {copy.title}
           </p>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-graphite-300">{copy.body}</p>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-700">{copy.body}</p>
           {forecast.missingWeather?.length ? (
             <div className="mt-2 space-y-1 font-mono text-[10px] text-graphite-400">
               <p>Missing dates: {forecast.missingWeather.map((m) => (typeof m === 'string' ? m : m.date)).join(', ')}</p>
@@ -140,11 +140,12 @@ export default function ForecastCard({ forecast, title = 'Daily Forecast', showP
 
       <div className="relative mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-graphite-700/60 bg-graphite-850/40 px-3 py-2">
         <span className="eyebrow">Model confidence</span>
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-graphite-400">
-          Not calibrated
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
+          {forecast.confidence || points.some((p) => p.p10 != null) ? 'P10 / P50 / P90' : 'Not calibrated'}
         </span>
         <p className="w-full text-[10px] leading-relaxed text-graphite-500">
-          {forecast.confidenceNote || 'No calibrated probabilistic confidence is published for this forecast.'}
+          {forecast.confidenceNote ||
+            '80% prediction intervals [P10, P90] are empirical on historical data; future coverage is not guaranteed.'}
         </p>
       </div>
     </div>

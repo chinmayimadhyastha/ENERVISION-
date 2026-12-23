@@ -109,139 +109,141 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <PortalHero />
-      <PageHeader
-        eyebrow="Mission Control"
-        title="Karnataka Renewable Energy Dashboard"
-        description="State-wide view of monitored solar and wind assets, observed daily generation (MU/day), weather drivers and the daily generation forecast."
-        badge={
-          <Badge tone="brand" size="sm" dot>
-            Daily dataset
-          </Badge>
-        }
-        icon={<Radar className="h-5 w-5" />}
-        meta={[
-          { label: 'Fleet', value: `${o.plantCount ?? '—'} plants` },
-          { label: 'Capacity', value: formatPower(o.totalCapacityMW, 0) },
-          { label: 'As of', value: data.meta?.asOfDate ? formatDate(data.meta.asOfDate) : '—' },
-          {
-            label: 'Reporting',
-            value: `${o.reportingPlants ?? '—'}/${o.plantCount ?? '—'} plants`,
-          },
-        ]}
-        actions={
-          <>
-            <Button variant="secondary" size="sm" onClick={() => navigate('/forecast')}>
-              <Zap className="h-3.5 w-3.5" /> Open forecast
-            </Button>
-            <Button variant="primary" size="sm" onClick={() => navigate('/plants')}>
-              <MapPinned className="h-3.5 w-3.5" /> Plant explorer
-            </Button>
-          </>
-        }
-      />
+      <PortalHero overview={o} />
 
       <DemoNotice label={RESEARCH_DEMO_LABEL}>
         Demo mode shows illustrative daily values. With <code className="font-mono">VITE_API_BASE_URL</code> configured,
-        every figure below comes from the live backend; failures are shown as errors rather than replaced by demo data.
+        every figure below comes from the live backend.
       </DemoNotice>
 
-      {/* HERO — map + daily pulse/KPIs */}
-      <section className="grid gap-5 xl:grid-cols-12">
-        <Card padded={false} className="xl:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-graphite-700/70 px-4 py-3.5">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-brand-400/25 bg-brand-400/10 text-brand-300">
-                <MapPinned className="h-4 w-4" />
-              </span>
-              <div>
-                <h3 className="font-display text-[15px] font-semibold tracking-tight text-white">
-                  Karnataka Plant Network
-                </h3>
-                <p className="eyebrow">Observed sites · node size ∝ capacity · click a node to open its asset view</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge tone="solar" size="sm" dot>
-                {o.solarPlantCount} solar
-              </Badge>
-              <Badge tone="wind" size="sm" dot>
-                {o.windPlantCount} wind
-              </Badge>
-            </div>
+      {/* Dashboard Title + 4 Summary Metric Cards matching reference */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[#142118]">Dashboard</h1>
+            <p className="text-xs text-[#6b6a5f]">
+              Real-time renewable energy insights for Karnataka · {o.latestDate ? `latest observed ${formatDate(o.latestDate)}` : 'daily dataset'}
+            </p>
           </div>
-
-          <div className="relative h-[480px] sm:h-[560px] xl:h-[600px]">
-            <KarnatakaMap plants={data.plants} onSelect={(p) => navigate(`/plants/${p.id}`)} />
-          </div>
-
-          <div className="grid grid-cols-2 divide-x divide-graphite-700/70 border-t border-graphite-700/70 sm:grid-cols-4">
-            <MiniStat label="Solar latest day" value={formatMU(o.solarGenerationMU, 2)} tone="text-solar-300" />
-            <MiniStat label="Wind latest day" value={formatMU(o.windGenerationMU, 2)} tone="text-wind-300" />
-            <MiniStat label="Fleet latest day" value={formatMU(o.totalGenerationMU, 2)} tone="text-brand-300" />
-            <MiniStat
-              label="Coverage"
-              value={o.coveragePct === null || o.coveragePct === undefined ? '—' : formatPercent(o.coveragePct, 0)}
-              tone="text-graphite-100"
-            />
-          </div>
-        </Card>
-
-        <div className="space-y-5 xl:col-span-4">
-          <EnergyPulse
-            totalMU={o.totalGenerationMU}
-            solarMU={o.solarGenerationMU}
-            windMU={o.windGenerationMU}
-            plantCount={o.plantCount}
-            reportingPlants={o.reportingPlants}
-            date={o.latestDate}
-            spark={spark}
-          />
-
-          <div className="grid grid-cols-2 gap-4">
-            <StatCard
-              label="Installed capacity"
-              value={o.totalCapacityMW ? o.totalCapacityMW / 1000 : null}
-              decimals={2}
-              unit="GW"
-              tone="brand"
-              icon={<BatteryCharging className="h-4 w-4" />}
-              hint={`${o.plantCount ?? '—'} plants`}
-            />
-            <StatCard
-              label="Latest daily generation"
-              value={o.totalGenerationMU ?? null}
-              decimals={2}
-              unit="MU/day"
-              tone="violet"
-              icon={<Target className="h-4 w-4" />}
-              hint={o.latestDate ? formatDate(o.latestDate) : ''}
-            />
-            <StatCard
-              label="Reporting coverage"
-              value={o.coveragePct ?? null}
-              decimals={0}
-              unit="%"
-              tone="solar"
-              icon={<Gauge className="h-4 w-4" />}
-              progress={o.coveragePct ?? 0}
-              hint={`${o.reportingPlants ?? '—'} of ${o.plantCount ?? '—'} plants`}
-            />
-            <StatCard
-              label={data.isDemo ? '1-day demo forecast' : '1-day LSTM forecast'}
-              value={data.forecastStatus?.oneDayLstmForecastAvailable ? 'Available' : 'Unavailable'}
-              tone={data.forecastStatus?.oneDayLstmForecastAvailable ? 'emerald' : 'neutral'}
-              icon={<Activity className="h-4 w-4" />}
-              hint={
-                data.isDemo
-                  ? 'illustrative demo forecast'
-                  : data.forecastStatus?.futureWeather?.future_weather_available
-                    ? 'future weather configured'
-                    : 'future weather not provided'
-              }
-            />
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={() => navigate('/plants')}>
+              <MapPinned className="h-3.5 w-3.5" /> Plant explorer
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => navigate('/forecast')}>
+              <Zap className="h-3.5 w-3.5" /> Generate forecast
+            </Button>
           </div>
         </div>
+
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <StatCard
+            label="Total Capacity"
+            value={o.totalCapacityMW ? o.totalCapacityMW / 1000 : null}
+            decimals={2}
+            unit="GW"
+            tone="solar"
+            icon={<BatteryCharging className="h-4 w-4" />}
+            hint={`${o.reportingPlants ?? '—'}/${o.plantCount ?? '—'} reporting`}
+          />
+          <StatCard
+            label="Solar Generation"
+            value={o.solarGenerationMU ?? null}
+            decimals={2}
+            unit="MU/day"
+            tone="solar"
+            icon={<Target className="h-4 w-4" />}
+            hint={`${o.solarPlantCount ?? '—'} solar plants`}
+          />
+          <StatCard
+            label="Wind Generation"
+            value={o.windGenerationMU ?? null}
+            decimals={2}
+            unit="MU/day"
+            tone="wind"
+            icon={<Activity className="h-4 w-4" />}
+            hint={`${o.windPlantCount ?? '—'} wind complexes`}
+          />
+          <StatCard
+            label="Plants"
+            value={o.plantCount ?? null}
+            decimals={0}
+            tone="brand"
+            icon={<Gauge className="h-4 w-4" />}
+            progress={o.coveragePct ?? 0}
+            hint={o.coveragePct != null ? `${formatPercent(o.coveragePct, 0)} reporting` : 'Monitored fleet'}
+          />
+        </div>
+      </section>
+
+      {/* 2-Column Generation Trend + Karnataka Plant Network Map matching reference */}
+      <section className="grid gap-5 xl:grid-cols-12">
+        <ChartCard
+          title="Generation Trend"
+          subtitle={`Solar vs Wind observed daily generation (MU/day) · trailing ${daily.length} days`}
+          icon={<Activity className="h-4 w-4" />}
+          accent="brand"
+          height={360}
+          className="xl:col-span-7"
+          actions={
+            <div className="flex items-center gap-2">
+              <Badge tone="solar" size="sm" dot>Solar</Badge>
+              <Badge tone="wind" size="sm" dot>Wind</Badge>
+            </div>
+          }
+          footer={
+            <ChartLegend
+              items={[
+                { key: 'solar', label: 'Solar (MU/day)', color: PALETTE.solar },
+                { key: 'wind', label: 'Wind (MU/day)', color: PALETTE.wind },
+                { key: 'total', label: 'Fleet total (MU/day)', color: PALETTE.brand },
+              ]}
+            />
+          }
+        >
+          {daily.length ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={daily} margin={{ top: 8, right: 10, bottom: 0, left: -12 }}>
+                <defs>
+                  <linearGradient id="dash-solar" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={PALETTE.solar} stopOpacity={0.28} />
+                    <stop offset="100%" stopColor={PALETTE.solar} stopOpacity={0.02} />
+                  </linearGradient>
+                  <linearGradient id="dash-wind" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={PALETTE.wind} stopOpacity={0.28} />
+                    <stop offset="100%" stopColor={PALETTE.wind} stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid {...GRID_PROPS} />
+                <XAxis dataKey="date" tickFormatter={formatDateShort} {...AXIS_PROPS} minTickGap={22} />
+                <YAxis {...AXIS_PROPS} />
+                <Tooltip content={<ChartTooltip units={{ solar: 'MU/day', wind: 'MU/day', total: 'MU/day' }} digits={2} labelFormatter={formatDate} />} />
+                <Area type="monotone" dataKey="solar" name="Solar" stroke={PALETTE.solar} strokeWidth={2.2} fill="url(#dash-solar)" />
+                <Area type="monotone" dataKey="wind" name="Wind" stroke={PALETTE.wind} strokeWidth={2.2} fill="url(#dash-wind)" />
+                <Line type="monotone" dataKey="total" name="Total" stroke={PALETTE.brand} strokeWidth={1.6} strokeDasharray="4 4" dot={false} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          ) : (
+            <p className="py-12 text-center text-xs text-[#6b6a5f]">No daily generation series available.</p>
+          )}
+        </ChartCard>
+
+        <Card padded={false} accent="gold" className="xl:col-span-5 flex flex-col">
+          <div className="flex items-center justify-between border-b border-[#e4decb] px-4 py-3.5">
+            <div>
+              <h3 className="font-display text-[15px] font-bold tracking-tight text-[#142118]">
+                Karnataka Plant Network
+              </h3>
+              <p className="text-[11px] text-[#6b6a5f]">Click any marker to open plant details</p>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Badge tone="solar" size="sm" dot>{o.solarPlantCount} solar</Badge>
+              <Badge tone="wind" size="sm" dot>{o.windPlantCount} wind</Badge>
+            </div>
+          </div>
+          <div className="relative h-[380px] flex-1">
+            <KarnatakaMap plants={data.plants} onSelect={(p) => navigate(`/plants/${p.id}`)} />
+          </div>
+        </Card>
       </section>
 
       {/* DAILY FORECAST CENTREPIECE */}
@@ -334,9 +336,7 @@ export default function Dashboard() {
               )}
 
               <p className="mt-3 text-[10px] leading-relaxed text-graphite-500">
-                Daily model output only. The API does not publish hourly values, confidence intervals, or instantaneous
-                MW.
-              </p>
+                Daily model output only. Empirical 80% [P10, P90] intervals are shown when available; instantaneous MW and hourly values are not published.</p>
             </Card>
 
             <InsightPanel insight={data.insight} />

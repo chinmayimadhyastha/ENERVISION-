@@ -648,11 +648,11 @@ export default function PlantDetails() {
 
           <Card padded className="animate-fade-up">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-400/10 text-violet-300 ring-1 ring-inset ring-violet-400/20">
+              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-200">
                 <Target className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="font-display text-[15px] font-semibold tracking-tight text-white">Interpretation</h3>
+                <h3 className="font-display text-[15px] font-bold tracking-tight text-slate-900">Interpretation</h3>
                 <p className="eyebrow">daily contract</p>
               </div>
             </div>
@@ -661,11 +661,18 @@ export default function PlantDetails() {
               <StatRow label="Unit" value="MU/day" />
               <StatRow label="Default horizon" value={`${capability?.horizon_default_days ?? 3} days`} />
               <StatRow label="Max horizon" value={`${capability?.horizon_max_days ?? 7} days`} />
-              <StatRow label="Confidence" value="Not calibrated" />
+              <StatRow
+                label="Confidence"
+                value={
+                  forecastAsync.data?.confidence || forecastAsync.data?.points?.some((p) => p.p10 != null)
+                    ? 'P10 / P50 / P90 (80% empirical)'
+                    : 'Not calibrated'
+                }
+              />
             </div>
-            <p className="mt-3 text-[10px] leading-relaxed text-graphite-500">
-              The API returns confidence as null and provides a confidence note. No percentage, interval, hourly step or
-              synthetic value is displayed here.
+            <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
+              {forecastAsync.data?.confidenceNote ||
+                '80% prediction intervals [P10, P90] are empirical on historical data; future coverage is not guaranteed.'}
             </p>
           </Card>
         </div>

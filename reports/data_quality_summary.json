@@ -1,5 +1,5 @@
 {
-  "canonical_dataset": "C:\\Users\\259478\\Documents\\Default Project\\ENERVISION\\data\\final\\full_generation_weather_dataset.csv",
+  "canonical_dataset": "data/final/full_generation_weather_dataset.csv",
   "rows_in": 29369,
   "plants_in": 37,
   "policy": {
@@ -30,7 +30,7 @@
   },
   "rows_out": 29369,
   "plants_out": 37,
-  "output": "C:\\Users\\259478\\Documents\\Default Project\\ENERVISION\\data\\final\\plant_weather_training_dataset.csv",
+  "output": "data/final/plant_weather_training_dataset.csv",
   "date_range": {
     "start": "2020-05-28",
     "end": "2026-08-05"
@@ -38,5 +38,57 @@
   "type_row_counts": {
     "Solar": 26580,
     "Wind": 2789
+  },
+  "provenance_and_gaps": {
+    "raw_ingestion_scripts_present": false,
+    "missing_calendar_years": [
+      2023
+    ],
+    "year_row_counts": {
+      "2020": 4136,
+      "2021": 6707,
+      "2022": 3383,
+      "2024": 2954,
+      "2025": 6547,
+      "2026": 5642
+    },
+    "date_gaps_gt_1_day": 628,
+    "max_gap_days": 724,
+    "stale_plants_ending_before_max_date": 11,
+    "bfill_row0_plants": 0,
+    "sentinel_date_window": [
+      "2026-08-02",
+      "2026-08-05"
+    ],
+    "multi_capacity_plants": [
+      "ADYAH BLOCK 1",
+      "KOPPAL SRI1PL",
+      "KOPPAL_AYANASIX_W",
+      "KOPPAL_RENEWROSHNI_W",
+      "KREDL",
+      "SBG ENERGY",
+      "TATA RENEWABLES"
+    ],
+    "distinct_weather_vectors_peak_date": {
+      "date": "2026-07-17",
+      "reporting_plants": 26,
+      "distinct_weather_vectors": 3
+    },
+    "unmapped_proxy_weather_note": "Unmapped plants (22 of 37; 22,688 of 29,369 rows) lack coordinates in plant_weather_mapping.csv and share Koppal district proxy meteorology rather than plant-specific coordinates."
+  },
+  "physical_plausibility": {
+    "negative_generation_rows": 0,
+    "zero_generation_rows": 1560,
+    "over_capacity_rows_count": 1442,
+    "over_capacity_rows_share": 0.0491,
+    "over_capacity_by_type": {
+      "Solar": 850,
+      "Wind": 592
+    },
+    "max_capacity_factor_by_type": {
+      "Solar": 16.7333,
+      "Wind": 5.4083
+    },
+    "over_capacity_note": "Rows where DailyGeneration_MU > Capacity_MW * 24 / 1000 are retained unchanged in Phase 1 to preserve frozen train/test contracts; reflect CEA capacity update lag or cumulative reporting spikes."
   }
 }

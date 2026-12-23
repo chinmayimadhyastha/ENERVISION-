@@ -1,15 +1,16 @@
 import { cx } from '../../utils/format.js'
 
 const ACCENTS = {
-  brand: 'before:bg-brand-400',
-  solar: 'before:bg-solar-400',
-  wind: 'before:bg-wind-400',
-  violet: 'before:bg-violet-400',
+  brand: 'before:bg-[#2e6f40]',
+  solar: 'before:bg-[#d9822b]',
+  wind: 'before:bg-[#2c6e5b]',
+  gold: 'before:bg-[#c88a2b]',
+  violet: 'before:bg-violet-600',
   none: '',
 }
 
 /**
- * Dark control-room surface. Optional top accent hairline via `accent`.
+ * Warm ivory card surface with subtle border and smooth hover elevation.
  */
 export default function Card({
   className = '',
@@ -23,17 +24,14 @@ export default function Card({
   return (
     <div
       className={cx(
-        'panel',
+        'relative rounded-xl border border-[#e4decb] bg-[#fbfaf5] shadow-sm transition-all duration-200',
         accent !== 'none' &&
           cx(
-            'before:absolute before:inset-x-0 before:top-0 before:h-px before:rounded-t-xl before:content-[""]',
+            'before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:rounded-t-xl before:content-[""]',
             ACCENTS[accent] || ACCENTS.brand,
           ),
         padded && 'p-4 sm:p-5',
-        hover && 'panel-interactive hover:-translate-y-0.5',
-        glow && accent === 'solar' && 'hover:shadow-glow-solar',
-        glow && accent === 'wind' && 'hover:shadow-glow-wind',
-        glow && (accent === 'brand' || accent === 'none') && 'hover:shadow-glow-brand',
+        hover && 'hover:-translate-y-0.5 hover:border-[#b1d5ba] hover:shadow-md',
         'overflow-hidden',
         className,
       )}
@@ -45,11 +43,11 @@ export default function Card({
 }
 
 const ICON_TONES = {
-  brand: 'bg-brand-400/10 text-brand-300 ring-brand-400/20',
-  solar: 'bg-solar-400/10 text-solar-300 ring-solar-400/20',
-  wind: 'bg-wind-400/10 text-wind-300 ring-wind-400/20',
-  violet: 'bg-violet-400/10 text-violet-300 ring-violet-400/20',
-  neutral: 'bg-white/5 text-graphite-300 ring-white/10',
+  brand: 'bg-[#eef6f0] text-[#2e6f40] ring-[#b1d5ba]',
+  solar: 'bg-[#fdf6e7] text-[#c88a2b] ring-[#efd89f]',
+  wind: 'bg-[#edf5f2] text-[#2c6e5b] ring-[#b6d6cb]',
+  violet: 'bg-violet-50 text-violet-700 ring-violet-200',
+  neutral: 'bg-[#f0ece0] text-[#353b31] ring-[#d8d0bc]',
 }
 
 export function CardHeader({ title, subtitle, icon, tone = 'brand', actions, className = '' }) {
@@ -67,11 +65,11 @@ export function CardHeader({ title, subtitle, icon, tone = 'brand', actions, cla
           </span>
         ) : null}
         <div className="min-w-0">
-          <h3 className="truncate font-display text-[15px] font-semibold tracking-tight text-white">
+          <h3 className="truncate font-display text-[15px] font-bold tracking-tight text-[#142118]">
             {title}
           </h3>
           {subtitle ? (
-            <p className="mt-0.5 text-xs leading-relaxed text-graphite-400">{subtitle}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-[#6b6a5f]">{subtitle}</p>
           ) : null}
         </div>
       </div>

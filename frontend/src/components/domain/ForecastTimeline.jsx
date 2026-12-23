@@ -17,27 +17,21 @@ export default function ForecastTimeline({ forecast, activeDate, onSelect, class
   const columns = points.length + 1
 
   return (
-    <div className={cx('panel relative overflow-hidden p-5', className)}>
-      <div className="pointer-events-none absolute inset-0 ev-grid-sm opacity-40" aria-hidden />
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/50 to-transparent"
-        aria-hidden
-      />
-
+    <div className={cx('relative overflow-hidden rounded-lg border border-slate-200 border-t-[3px] border-t-brand-500 bg-white p-5 shadow-sm', className)}>
       <div className="relative flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-brand-400/25 bg-brand-400/10 text-brand-300">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md border border-brand-200 bg-brand-50 text-brand-600">
             <CalendarDays className="h-4 w-4" />
           </span>
           <div>
-            <h3 className="font-display text-[15px] font-semibold tracking-tight text-white">Daily Forecast Horizon</h3>
+            <h3 className="font-display text-[15px] font-bold tracking-tight text-slate-900">Daily Forecast Horizon</h3>
             <p className="eyebrow">
               {forecast.plant?.name ? `${forecast.plant.name} · ` : ''}
               base date {forecast.baseDate ? formatDate(forecast.baseDate) : '—'} · MU/day
             </p>
           </div>
         </div>
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-graphite-400">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
           {points.length} forecast {points.length === 1 ? 'day' : 'days'}
         </span>
       </div>
@@ -105,19 +99,19 @@ export default function ForecastTimeline({ forecast, activeDate, onSelect, class
                 <span
                   className={cx(
                     'mt-2 font-mono text-[10px] font-bold uppercase tracking-wide',
-                    active ? 'text-brand-200' : 'text-graphite-400',
+                    active ? 'text-[#2e6f40]' : 'text-[#4f5147]',
                   )}
                 >
                   {p.label}
                 </span>
-                <span className="mt-0.5 font-mono text-[10px] text-graphite-500">
+                <span className="mt-0.5 font-mono text-[10px] text-[#6b6a5f]">
                   {formatDate(p.date, { year: undefined })}
                 </span>
 
                 <span
                   className={cx(
                     'mt-1.5 font-display text-sm font-bold tabular-nums',
-                    active ? 'text-white' : 'text-graphite-100',
+                    active ? 'text-[#142118]' : 'text-[#212b22]',
                   )}
                 >
                   {formatNumber(p.prediction, 2)}

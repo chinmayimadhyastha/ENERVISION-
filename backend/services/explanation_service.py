@@ -38,7 +38,7 @@ FEATURE_DISPLAY_NAMES = {
     "Temperature": "Ambient Temperature (°C)",
     "Humidity": "Relative Humidity (%)",
     "WindSpeed": "Wind Speed (m/s)",
-    "GHI": "Global Horizontal Irradiance (W/m²)",
+    "GHI": "Global Horizontal Irradiance (kWh/m²/day)",
     "Pressure": "Atmospheric Pressure (kPa)",
     "Month_sin": "Seasonal Cycle (Month Sin)",
     "Month_cos": "Seasonal Cycle (Month Cos)",

@@ -87,22 +87,22 @@ export default function ForecastExplainability({ plantId, plantName, renewableTy
   // Pre-activation banner: keeps the Forecast page opening instantaneously!
   if (!active && !data) {
     return (
-      <Card padded accent="brand" className="mt-6 border-brand-500/30 bg-graphite-900/90 shadow-xl backdrop-blur transition-all">
+      <Card padded accent="brand" className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-brand-500/20 p-2.5 text-brand-400">
+            <div className="rounded-md border border-brand-200 bg-brand-50 p-2.5 text-brand-600">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-display text-base font-bold text-white">
+                <h3 className="font-display text-base font-bold text-slate-900">
                   {isKn ? 'ಮುನ್ಸೂಚನೆ ವಿವರಣೆ · SHAP ಗುಣಲಕ್ಷಣಗಳು' : 'Explain Forecast · SHAP Attributions'}
                 </h3>
-                <Badge tone="brand" size="xs">
+                <Badge tone="brand" size="sm">
                   {renewableType || 'Solar'} LSTM
                 </Badge>
               </div>
-              <p className="mt-0.5 text-xs text-graphite-400">
+              <p className="mt-0.5 text-xs text-slate-600">
                 {isKn
                   ? 'ಉತ್ಪಾದನಾ LSTM ಮಾದರಿಯ ದೈನಂದಿನ ಬಿಂದು ಮುನ್ಸೂಚನೆಯ ಅಂಶವಾರು ಕೊಡುಗೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.'
                   : 'Inspect mathematical Shapley feature attributions for this plant’s LSTM point forecast.'}
@@ -113,7 +113,7 @@ export default function ForecastExplainability({ plantId, plantName, renewableTy
           <button
             type="button"
             onClick={() => setActive(true)}
-            className="flex items-center gap-2 rounded-lg bg-brand-500 hover:bg-brand-400 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-brand-500/25 transition-all active:scale-95"
+            className="flex items-center gap-2 rounded bg-brand-500 hover:bg-brand-600 px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-white shadow-sm transition-all keep-white"
           >
             <Sparkles className="h-4 w-4" />
             <span>{isKn ? 'SHAP ವಿವರಣೆ ರಚಿಸಿ' : 'Generate SHAP Explanation'}</span>
@@ -125,23 +125,23 @@ export default function ForecastExplainability({ plantId, plantName, renewableTy
   }
 
   return (
-    <Card padded className="mt-6 border-brand-500/30 bg-graphite-900/90 shadow-xl backdrop-blur">
+    <Card padded accent="brand" className="mt-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-graphite-800 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div className="flex items-center gap-2.5">
-          <div className="rounded-lg bg-brand-500/20 p-2 text-brand-400">
+          <div className="rounded-md border border-brand-200 bg-brand-50 p-2 text-brand-600">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-display text-base font-bold text-white">
+              <h3 className="font-display text-base font-bold text-slate-900">
                 {isKn ? 'ಮುನ್ಸೂಚನೆ ವಿವರಣೆ · SHAP ಗುಣಲಕ್ಷಣಗಳು' : 'Explain Forecast · SHAP Attributions'}
               </h3>
-              <Badge tone="brand" size="xs">
+              <Badge tone="brand" size="sm">
                 {data?.serving_model || `${renewableType || 'Solar'} LSTM (daily)`}
               </Badge>
             </div>
-            <p className="mt-0.5 text-xs text-graphite-400">
+            <p className="mt-0.5 text-xs text-slate-600">
               {isKn
                 ? 'ಉತ್ಪಾದನಾ LSTM ಮಾದರಿಯ ದೈನಂದಿನ ಬಿಂದು ಮುನ್ಸೂಚನೆಯ ಅಂಶವಾರು ಕೊಡುಗೆಗಳು (SHAP KernelExplainer).'
                 : 'Shapley feature contributions for the production LSTM point forecast relative to baseline.'}
@@ -164,7 +164,7 @@ export default function ForecastExplainability({ plantId, plantName, renewableTy
 
       {loading && (
         <div className="py-12">
-          <LoadingState message={isKn ? 'SHAP ಗುಣಲಕ್ಷಣಗಳನ್ನು ಗಣನೆ ಮಾಡಲಾಗುತ್ತಿದೆ...' : 'Computing SHAP feature attributions...'} />
+          <LoadingState label={isKn ? 'SHAP ಗುಣಲಕ್ಷಣಗಳನ್ನು ಗಣನೆ ಮಾಡಲಾಗುತ್ತಿದೆ...' : 'Computing SHAP feature attributions...'} />
         </div>
       )}
 
@@ -198,21 +198,21 @@ export default function ForecastExplainability({ plantId, plantName, renewableTy
               <span className="text-[10px] text-graphite-500">Expected value E[f(x)]</span>
             </div>
 
-            <div className="rounded-lg border border-graphite-700/60 bg-graphite-850/60 p-3">
+            <div className="rounded-lg border border-[#e4decb] bg-[#f5f2e9] p-3">
               <span className="eyebrow">{isKn ? 'ಒಟ್ಟು ವೈಶಿಷ್ಟ್ಯಗಳ ಬದಲಾವಣೆ' : 'Net Feature Shift'}</span>
-              <p className={`mt-1 font-display text-lg font-bold ${data.net_feature_contribution >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+              <p className={`mt-1 font-display text-lg font-bold ${data.net_feature_contribution >= 0 ? 'text-[#2e6f40]' : 'text-rose-700'}`}>
                 {data.net_feature_contribution >= 0 ? `+${data.net_feature_contribution?.toFixed(4)}` : data.net_feature_contribution?.toFixed(4)}{' '}
-                <span className="text-xs font-normal text-graphite-400">{data.unit}</span>
+                <span className="text-xs font-normal text-[#6b6a5f]">{data.unit}</span>
               </p>
-              <span className="text-[10px] text-graphite-500">Sum of SHAP values</span>
+              <span className="text-[10px] text-[#6b6a5f]">Sum of SHAP values</span>
             </div>
 
-            <div className="rounded-lg border border-graphite-700/60 bg-graphite-850/60 p-3">
+            <div className="rounded-lg border border-[#e4decb] bg-[#f5f2e9] p-3">
               <span className="eyebrow">{isKn ? 'ಮುಖ್ಯ ಪ್ರಭಾವಿ ಅಂಶ' : 'Top Driving Factor'}</span>
-              <p className="mt-1 truncate font-display text-sm font-bold text-brand-300">
+              <p className="mt-1 font-display text-sm font-bold text-[#1c4628] leading-snug">
                 {data.feature_attributions?.[0]?.label || '—'}
               </p>
-              <span className="text-[10px] text-graphite-400 font-mono">
+              <span className="text-[10px] text-[#4f5147] font-mono">
                 {data.feature_attributions?.[0]?.attribution > 0 ? '+' : ''}
                 {data.feature_attributions?.[0]?.attribution?.toFixed(4)} {data.unit}
               </span>
@@ -222,8 +222,8 @@ export default function ForecastExplainability({ plantId, plantName, renewableTy
           {/* Positive vs Negative Drivers Summary */}
           <div className="grid gap-4 md:grid-cols-2">
             {/* Positive Drivers */}
-            <div className="rounded-lg border border-emerald-900/40 bg-emerald-950/20 p-3.5">
-              <div className="flex items-center gap-1.5 font-semibold text-emerald-400 text-xs">
+            <div className="rounded-lg border border-[#b1d5ba] bg-[#eef6f0] p-3.5">
+              <div className="flex items-center gap-1.5 font-semibold text-[#1c4628] text-xs">
                 <TrendingUp className="h-4 w-4" />
                 <span>{isKn ? 'ಉತ್ಪಾದನೆಯನ್ನು ಹೆಚ್ಚಿಸಿದ ಅಂಶಗಳು (ಧನಾತ್ಮಕ)' : 'Factors Increasing Prediction (Positive Drivers)'}</span>
               </div>
@@ -231,12 +231,12 @@ export default function ForecastExplainability({ plantId, plantName, renewableTy
                 {data.positive_factors && data.positive_factors.length > 0 ? (
                   data.positive_factors.slice(0, 3).map((f) => (
                     <div key={f.feature} className="flex items-center justify-between text-xs">
-                      <span className="text-graphite-200">{f.label}</span>
-                      <span className="font-mono font-semibold text-emerald-400">+{f.attribution?.toFixed(4)} {data.unit}</span>
+                      <span className="text-[#212b22]">{f.label}</span>
+                      <span className="font-mono font-semibold text-[#1c4628]">+{f.attribution?.toFixed(4)} {data.unit}</span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-graphite-400 italic">
+                  <p className="text-xs text-[#6b6a5f] italic">
                     {isKn ? 'ಯಾವುದೇ ಪ್ರಮುಖ ಧನಾತ್ಮಕ ಅಂಶಗಳಿಲ್ಲ' : 'No major positive contributors for this window'}
                   </p>
                 )}
@@ -244,8 +244,8 @@ export default function ForecastExplainability({ plantId, plantName, renewableTy
             </div>
 
             {/* Negative Drivers */}
-            <div className="rounded-lg border border-rose-900/40 bg-rose-950/20 p-3.5">
-              <div className="flex items-center gap-1.5 font-semibold text-rose-400 text-xs">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3.5">
+              <div className="flex items-center gap-1.5 font-semibold text-rose-800 text-xs">
                 <TrendingDown className="h-4 w-4" />
                 <span>{isKn ? 'ಉತ್ಪಾದನೆಯನ್ನು ಕುಗ್ಗಿಸಿದ ಅಂಶಗಳು (ಋಣಾತ್ಮಕ)' : 'Factors Decreasing Prediction (Negative Drivers)'}</span>
               </div>
@@ -253,8 +253,8 @@ export default function ForecastExplainability({ plantId, plantName, renewableTy
                 {data.negative_factors && data.negative_factors.length > 0 ? (
                   data.negative_factors.slice(0, 3).map((f) => (
                     <div key={f.feature} className="flex items-center justify-between text-xs">
-                      <span className="text-graphite-200">{f.label}</span>
-                      <span className="font-mono font-semibold text-rose-400">{f.attribution?.toFixed(4)} {data.unit}</span>
+                      <span className="text-[#212b22]">{f.label}</span>
+                      <span className="font-mono font-semibold text-rose-700">{f.attribution?.toFixed(4)} {data.unit}</span>
                     </div>
                   ))
                 ) : (

@@ -93,10 +93,17 @@ class ForecastService:
         base_date: date | None = None,
         weather_provider=None,
     ) -> ForecastResult:
-        cache_key = (plant_id, model_requested, horizon, base_date, str(weather_provider))
+        resolved_provider = (
+            self.weather.resolve_provider(weather_provider)
+            or (weather_provider if hasattr(weather_provider, "fetch") else None)
+            or self.weather.future_provider
+        )
+        provider_key = getattr(resolved_provider, "name", str(weather_provider))
+        plant = self.data.require_plant(plant_id)
+        effective_base_key = base_date or plant.last_observed_date
+        cache_key = (plant.plant_id, model_requested, horizon, effective_base_key, provider_key)
         if cache_key in self._cache:
             return self._cache[cache_key]
-        plant = self.data.require_plant(plant_id)
         model_id, model_family, lstm_type = self._resolve_model(plant, model_requested)
 
         frame = self.data.get_frame(plant.plant_name)

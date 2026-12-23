@@ -61,9 +61,9 @@
   "feature_importance": {
     "sum": 1.0,
     "count": 24,
-    "report": "C:\\Users\\259478\\Documents\\Default Project\\ENERVISION\\reports\\generation_feature_importance.csv"
+    "report": "reports/generation_feature_importance.csv"
   },
-  "artifact": "C:\\Users\\259478\\Documents\\Default Project\\ENERVISION\\models\\random_forest_model.pkl",
-  "metrics_report": "C:\\Users\\259478\\Documents\\Default Project\\ENERVISION\\reports\\generation_metrics_leakage_free.csv",
+  "artifact": "models/random_forest_model.pkl",
+  "metrics_report": "reports/generation_metrics_leakage_free.csv",
   "note": "New leakage-free 24-feature baseline. Not comparable to the historical 25-feature Random Forest metrics because the feature contract changed."
 }

@@ -1,17 +1,16 @@
 import { cx } from '../../utils/format.js'
-import { Icon as IconCmp } from './Icon.jsx'
 import { useCountUp } from '../../hooks/useCountUp.js'
 import MiniSparkline from '../charts/MiniSparkline.jsx'
 import { PALETTE } from '../../utils/constants.js'
 
 const TONES = {
-  brand: { icon: 'bg-brand-400/10 text-brand-300 ring-brand-400/20', line: 'from-brand-400 to-brand-500/0', glow: 'bg-brand-400/10' },
-  solar: { icon: 'bg-solar-400/10 text-solar-300 ring-solar-400/20', line: 'from-solar-400 to-solar-500/0', glow: 'bg-solar-400/10' },
-  wind: { icon: 'bg-wind-400/10 text-wind-300 ring-wind-400/20', line: 'from-wind-400 to-wind-500/0', glow: 'bg-wind-400/10' },
-  violet: { icon: 'bg-violet-400/10 text-violet-300 ring-violet-400/20', line: 'from-violet-400 to-violet-500/0', glow: 'bg-violet-400/10' },
-  emerald: { icon: 'bg-emerald-400/10 text-emerald-300 ring-emerald-400/20', line: 'from-emerald-400 to-emerald-500/0', glow: 'bg-emerald-400/10' },
-  rose: { icon: 'bg-rose-400/10 text-rose-300 ring-rose-400/20', line: 'from-rose-400 to-rose-500/0', glow: 'bg-rose-400/10' },
-  neutral: { icon: 'bg-white/5 text-graphite-300 ring-white/10', line: 'from-graphite-400 to-graphite-600/0', glow: 'bg-white/5' },
+  brand: { icon: 'bg-[#eef6f0] text-[#2e6f40] ring-[#b1d5ba]', border: 'border-t-[#2e6f40]', bar: 'bg-[#2e6f40]' },
+  solar: { icon: 'bg-[#fdf6e7] text-[#d9822b] ring-[#efd89f]', border: 'border-t-[#d9822b]', bar: 'bg-[#d9822b]' },
+  wind: { icon: 'bg-[#edf5f2] text-[#2c6e5b] ring-[#b6d6cb]', border: 'border-t-[#2c6e5b]', bar: 'bg-[#2c6e5b]' },
+  violet: { icon: 'bg-violet-50 text-violet-700 ring-violet-200', border: 'border-t-violet-600', bar: 'bg-violet-600' },
+  emerald: { icon: 'bg-[#eef6f0] text-[#2e6f40] ring-[#b1d5ba]', border: 'border-t-[#2e6f40]', bar: 'bg-[#2e6f40]' },
+  rose: { icon: 'bg-rose-50 text-rose-700 ring-rose-200', border: 'border-t-rose-600', bar: 'bg-rose-600' },
+  neutral: { icon: 'bg-[#f0ece0] text-[#353b31] ring-[#d8d0bc]', border: 'border-t-[#9c9583]', bar: 'bg-[#6b6a5f]' },
 }
 
 const SPARK_COLORS = {
@@ -24,7 +23,7 @@ const SPARK_COLORS = {
   neutral: PALETTE.tick,
 }
 
-/** Compact KPI tile with optional count-up, sparkline, delta and progress. */
+/** Warm ivory KPI tile with animated count-up and subtle hover elevation. */
 export default function StatCard({
   label,
   value,
@@ -54,11 +53,14 @@ export default function StatCard({
   const dTone = dNum == null ? 'neutral' : dNum > 0 ? 'positive' : dNum < 0 ? 'negative' : 'neutral'
 
   return (
-    <div className={cx('panel relative overflow-hidden p-4', className)}>
-      <div className={cx('pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full blur-3xl', t.glow)} aria-hidden />
-
+    <div
+      className={cx(
+        'relative overflow-hidden rounded-xl border border-[#e4decb] bg-[#fbfaf5] p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b1d5ba] hover:shadow-md',
+        className,
+      )}
+    >
       <div className="relative flex items-start justify-between gap-3">
-        <p className="eyebrow">{label}</p>
+        <p className="text-[11px] font-semibold text-[#6b6a5f]">{label}</p>
         <div className="flex items-center gap-2">
           {badge}
           {icon ? (
@@ -69,13 +71,13 @@ export default function StatCard({
         </div>
       </div>
 
-      <div className="relative mt-3 flex items-end gap-1.5">
-        <span className="metric-value text-[26px] leading-none">
+      <div className="relative mt-2 flex items-end gap-1.5">
+        <span className="font-display text-[26px] font-extrabold leading-none tabular-nums text-[#142118]">
           {typeof shown === 'number'
             ? shown.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
             : shown}
         </span>
-        {unit ? <span className="pb-0.5 text-xs font-semibold text-graphite-400">{unit}</span> : null}
+        {unit ? <span className="pb-0.5 text-xs font-semibold text-[#6b6a5f]">{unit}</span> : null}
       </div>
 
       {spark && spark.length ? (
@@ -90,17 +92,11 @@ export default function StatCard({
 
       {pct != null ? (
         <div className="relative mt-3">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e6e0d0]">
             <div
               className={cx(
-                'h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-smooth',
-                progressTone
-                  ? progressTone
-                  : tone === 'solar'
-                    ? 'from-solar-400 to-solar-500'
-                    : tone === 'wind'
-                      ? 'from-wind-400 to-wind-500'
-                      : 'from-brand-400 to-brand-500',
+                'h-full rounded-full transition-[width] duration-700 ease-smooth',
+                progressTone ? progressTone : t.bar,
               )}
               style={{ width: `${pct}%` }}
             />
@@ -108,26 +104,25 @@ export default function StatCard({
         </div>
       ) : null}
 
-      {(delta != null || hint) ? (
-        <div className="relative mt-3 flex items-center justify-between gap-2 text-[11px]">
-          {delta != null ? (
+      {dNum != null || hint ? (
+        <div className="relative mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+          {dNum != null ? (
             <span
               className={cx(
-                'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono font-semibold',
-                dTone === 'positive' && 'bg-emerald-400/10 text-emerald-300',
-                dTone === 'negative' && 'bg-rose-400/10 text-rose-300',
-                dTone === 'neutral' && 'bg-white/5 text-graphite-300',
+                'inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold',
+                dTone === 'positive' && 'bg-[#eef6f0] text-[#1c4628]',
+                dTone === 'negative' && 'bg-rose-50 text-rose-700',
+                dTone === 'neutral' && 'bg-[#f0ece0] text-[#4f5147]',
               )}
             >
-              {dNum != null ? `${dNum > 0 ? '▲' : dNum < 0 ? '▼' : '■'} ${Math.abs(dNum)}${deltaSuffix}` : delta}
-              <span className="font-sans font-medium text-graphite-400">{deltaLabel}</span>
+              {dNum > 0 ? `+${dNum}${deltaSuffix}` : `${dNum}${deltaSuffix}`} {deltaLabel}
             </span>
           ) : null}
-          {hint ? <span className="truncate text-graphite-400">{hint}</span> : null}
+          {hint ? <span className="text-[#6b6a5f]">{hint}</span> : null}
         </div>
       ) : null}
 
-      {children}
+      {children ? <div className="relative mt-3">{children}</div> : null}
     </div>
   )
 }

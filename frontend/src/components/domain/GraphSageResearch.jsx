@@ -29,36 +29,43 @@ export default function GraphSageResearch() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        eyebrow="Research Innovation"
+        eyebrow="Experimental · Offline Research"
         title="Spatial-Temporal GraphSAGE + LSTM Architecture"
-        description="Enhancing Karnataka solar power forecasts by capturing geographical grid topology and weather interactions across neighboring solar parks."
+        description="Offline spatial-temporal research evaluating Karnataka solar forecasts across neighboring solar parks."
         badge={
           <span className="flex items-center gap-1.5 text-xs font-semibold text-solar-400">
-            <Sparkles className="h-3.5 w-3.5" /> Best Test R²: 0.8641
+            <Sparkles className="h-3.5 w-3.5" /> Experimental · Test R²: 0.8641
           </span>
         }
       />
 
+      <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
+        <span className="font-semibold text-amber-950">Experimental · Offline Research: </span>
+        The live forecasting API currently uses Solar LSTM and Wind LSTM. GraphSAGE + LSTM is an independently
+        evaluated experimental spatial-temporal model and is not currently connected to live forecast inference.
+      </div>
+
       {/* Overview Highlight Banner */}
-      <Card padded accent="solar" className="relative overflow-hidden bg-gradient-to-r from-solar-950/20 via-brand-950/10 to-transparent">
+      <Card padded accent="solar" className="relative overflow-hidden bg-gradient-to-r from-amber-50/70 via-brand-50/30 to-white">
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-3">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-solar-400/30 bg-solar-400/10 text-solar-300">
+              <span className="flex h-8 w-8 items-center justify-center rounded-md border border-amber-200 bg-amber-50 text-amber-600">
                 <Network className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="font-display text-base font-bold text-white">
+                <h3 className="font-display text-base font-bold text-slate-900">
                   {GRAPHSAGE_RESEARCH_METADATA.title}
                 </h3>
                 <p className="eyebrow">{GRAPHSAGE_RESEARCH_METADATA.subtitle}</p>
               </div>
             </div>
-            <p className="text-xs leading-relaxed text-graphite-300">
-              Traditional LSTM networks model time-dependency for individual solar plants in isolation. 
-              Our proposed architecture introduces a <strong>GraphSAGE spatial aggregation branch</strong> over Karnataka’s solar grid. 
-              By dynamically exchanging cloud cover, irradiance, and generation states between neighboring plants, 
-              the model achieved the highest test accuracy (<strong>R² = 0.8641</strong>), outperforming standalone recurrent baselines.
+            <p className="text-xs leading-relaxed text-slate-700">
+              Traditional LSTM networks model time-dependency for individual solar plants in isolation.
+              This offline research prototype introduces a <strong>GraphSAGE spatial aggregation branch</strong> over
+              an experimental k-NN solar plant graph. In offline evaluation, exchanging neighbor states achieved{' '}
+              <strong>R² = 0.8641</strong> against standalone solar LSTM baselines (live serving continues to use Solar
+              LSTM and Wind LSTM).
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <Badge tone="solar" size="sm">k-NN Topology: k=10</Badge>
@@ -68,26 +75,26 @@ export default function GraphSageResearch() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 lg:border-l lg:border-graphite-800 lg:pl-6">
-            <div className="rounded-lg border border-graphite-800 bg-white/[0.02] p-3 text-center">
+          <div className="grid grid-cols-2 gap-3 lg:border-l lg:border-slate-200 lg:pl-6">
+            <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-center">
               <span className="eyebrow block">Validation R²</span>
-              <span className="font-mono text-lg font-bold text-white">0.8345</span>
-              <span className="block text-[10px] text-graphite-500">Seed 44</span>
+              <span className="font-mono text-lg font-bold text-slate-900">0.8345</span>
+              <span className="block text-[10px] text-slate-500">Seed 44</span>
             </div>
-            <div className="rounded-lg border border-solar-400/30 bg-solar-400/[0.05] p-3 text-center">
-              <span className="eyebrow block text-solar-300">Test R² (Top)</span>
-              <span className="font-mono text-lg font-bold text-solar-300">0.8641</span>
-              <span className="block text-[10px] text-solar-400/80">🏆 +0.41% over LSTM</span>
+            <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-center">
+              <span className="eyebrow block text-amber-800">Offline Test R²</span>
+              <span className="font-mono text-lg font-bold text-amber-700">0.8641</span>
+              <span className="block text-[10px] text-amber-700">Experimental benchmark</span>
             </div>
-            <div className="rounded-lg border border-graphite-800 bg-white/[0.02] p-3 text-center">
+            <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-center">
               <span className="eyebrow block">Test MAE</span>
-              <span className="font-mono text-base font-bold text-white">0.1446</span>
-              <span className="block text-[10px] text-graphite-500">MU/day</span>
+              <span className="font-mono text-base font-bold text-slate-900">0.1446</span>
+              <span className="block text-[10px] text-slate-500">MU/day</span>
             </div>
-            <div className="rounded-lg border border-graphite-800 bg-white/[0.02] p-3 text-center">
+            <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-center">
               <span className="eyebrow block">Test RMSE</span>
-              <span className="font-mono text-base font-bold text-white">0.2365</span>
-              <span className="block text-[10px] text-graphite-500">Lowest error</span>
+              <span className="font-mono text-base font-bold text-slate-900">0.2365</span>
+              <span className="block text-[10px] text-slate-500">Lowest error</span>
             </div>
           </div>
         </div>
@@ -200,8 +207,9 @@ export default function GraphSageResearch() {
             <div className="mt-4 rounded-lg border border-white/5 bg-white/[0.02] p-2.5 text-[11px] text-graphite-400 leading-relaxed">
               <span className="font-semibold text-graphite-200">GraphSAGE Inductive Aggregation:</span>
               <p className="mt-1">
-                At each forecast step, GraphSAGE computes the normalized mean feature vector across these {selectedNode.neighbors.length} neighbors, 
-                capturing incoming cloud fronts and temperature shifts before fusing with the local LSTM temporal embedding.
+                In the offline spatial-temporal experiment, GraphSAGE aggregated normalized mean features across these{' '}
+                {selectedNode.neighbors.length} neighbors to capture cloud fronts and temperature shifts before fusing
+                with the local LSTM temporal embedding.
               </p>
             </div>
           </div>
@@ -249,7 +257,8 @@ export default function GraphSageResearch() {
                 <span className="font-mono text-[10px] text-graphite-400">Dense(16) → Dense(1)</span>
               </div>
               <p className="mt-1 text-[11px] text-graphite-300 leading-relaxed">
-                Concatenates [Temporal Hidden State ‖ GraphSAGE Spatial State] into Dense(16, ReLU) to output day-ahead DailyGeneration_MU.
+                Concatenates [Temporal Hidden State ‖ GraphSAGE Spatial State] into Dense(16, ReLU) to produce
+                experimental offline day-ahead DailyGeneration_MU evaluations.
               </p>
             </div>
           </div>

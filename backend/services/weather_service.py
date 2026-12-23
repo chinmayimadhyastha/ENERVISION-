@@ -45,6 +45,7 @@ class FutureWeatherProvider:
 
     name = "unavailable"
     available = False
+    is_real_forecast = False
 
     def fetch(self, plant, dates: list[date]) -> WeatherFetchResult:  # pragma: no cover
         raise NotImplementedError
@@ -54,13 +55,14 @@ class FutureWeatherProvider:
 class OpenMeteoWeatherProvider(FutureWeatherProvider):
     name = "open-meteo"
     available = True
+    is_real_forecast = True
 
     def __init__(self, logger: logging.Logger | None = None) -> None:
         self.logger = logger or logging.getLogger("enervision.weather.openmeteo")
         self._cache: dict[tuple[str, str], dict] = {}
 
     def fetch(self, plant, dates: list[date]) -> WeatherFetchResult:
-        if not getattr(plant, "has_coordinates", False) or plant.latitude is None or plant.longitude is None:
+        if getattr(plant, "latitude", None) is None or getattr(plant, "longitude", None) is None:
             return WeatherFetchResult(
                 provider=self.name,
                 available=False,
@@ -84,7 +86,8 @@ class OpenMeteoWeatherProvider(FutureWeatherProvider):
                 params = {
                     "latitude": plant.latitude,
                     "longitude": plant.longitude,
-                    "daily": "temperature_2m_mean,relative_humidity_2m_mean,wind_speed_10m_max,shortwave_radiation_sum,surface_pressure_mean",
+                    "daily": "temperature_2m_mean,relative_humidity_2m_mean,wind_speed_10m_mean,shortwave_radiation_sum,surface_pressure_mean",
+                    "wind_speed_unit": "ms",
                     "timezone": "Asia/Kolkata",
                     "forecast_days": 14,
                 }
@@ -94,7 +97,7 @@ class OpenMeteoWeatherProvider(FutureWeatherProvider):
                     time_list = data.get("time", [])
                     t_mean = data.get("temperature_2m_mean", [])
                     rh_mean = data.get("relative_humidity_2m_mean", [])
-                    ws_max = data.get("wind_speed_10m_max", [])
+                    ws_mean = data.get("wind_speed_10m_mean", [])
                     ghi_sum = data.get("shortwave_radiation_sum", [])
                     p_mean = data.get("surface_pressure_mean", [])
 
@@ -102,14 +105,14 @@ class OpenMeteoWeatherProvider(FutureWeatherProvider):
                         if (
                             i < len(t_mean) and t_mean[i] is not None
                             and i < len(rh_mean) and rh_mean[i] is not None
-                            and i < len(ws_max) and ws_max[i] is not None
+                            and i < len(ws_mean) and ws_mean[i] is not None
                             and i < len(ghi_sum) and ghi_sum[i] is not None
                             and i < len(p_mean) and p_mean[i] is not None
                         ):
                             row = {
                                 "Temperature": float(t_mean[i]),
                                 "Humidity": float(rh_mean[i]),
-                                "WindSpeed": float(ws_max[i]) / 3.6,
+                                "WindSpeed": float(ws_mean[i]),
                                 "GHI": float(ghi_sum[i]) / 3.6,
                                 "Pressure": float(p_mean[i]) / 10.0,
                                 "weather_imputed": False,
@@ -159,26 +162,47 @@ class UnavailableFutureWeatherProvider(FutureWeatherProvider):
 
 
 class PersistenceWeatherProvider(FutureWeatherProvider):
-    """Calibrated persistence and seasonal baseline weather provider for offline grid dispatch.
+    """Issue-time-safe persistence baseline carrying forward last observed weather.
 
-    Inherits the plant's most recent valid observed atmospheric conditions (temperature,
-    humidity, wind speed, GHI, pressure) so multi-day scheduling horizons (1–7 days)
-    remain fully operational even when upstream live NWP satellite feeds are absent.
+    Copies the plant's most recent valid observed atmospheric conditions on or
+    before ``issue_date = min(dates) - 1 day`` (so historical validation never
+    leaks realized future weather). This is weather imputation, not a real NWP
+    weather forecast.
     """
 
     name = "persistence_baseline"
     available = True
+    is_real_forecast = False
 
     def __init__(self, data_service, logger: logging.Logger | None = None) -> None:
         self.data = data_service
         self.logger = logger or logging.getLogger("enervision.weather.persistence")
 
+    def _issue_time_weather(self, plant, issue_date: date | None) -> dict | None:
+        frame = self.data.get_frame(plant.plant_name)
+        if frame is None or frame.empty:
+            return None
+        if issue_date is not None:
+            eligible = frame[frame["Date"] <= pd.Timestamp(issue_date)]
+        else:
+            eligible = frame
+        if eligible.empty:
+            return None
+        row = eligible.sort_values("Date").iloc[-1]
+        return {
+            "Temperature": float(row["Temperature"]),
+            "Humidity": float(row["Humidity"]),
+            "WindSpeed": float(row["WindSpeed"]),
+            "GHI": float(row["GHI"]),
+            "Pressure": float(row["Pressure"]),
+            "weather_imputed": True,
+            "source_sentinel_count": 0,
+        }
+
     def fetch(self, plant, dates: list[date]) -> WeatherFetchResult:
         rows: dict[date, dict] = {}
-        last_date = getattr(plant, "last_observed_date", None)
-        base_weather = None
-        if last_date:
-            base_weather = self.data.get_weather_row(plant.plant_name, last_date)
+        issue_date = (min(dates) - timedelta(days=1)) if dates else getattr(plant, "last_observed_date", None)
+        base_weather = self._issue_time_weather(plant, issue_date)
 
         if not base_weather:
             base_weather = {
@@ -192,13 +216,9 @@ class PersistenceWeatherProvider(FutureWeatherProvider):
             }
 
         for day in dates:
-            obs = self.data.get_weather_row(plant.plant_name, day)
-            if obs is not None:
-                rows[day] = dict(obs)
-            else:
-                persisted = dict(base_weather)
-                persisted["weather_imputed"] = True
-                rows[day] = persisted
+            persisted = dict(base_weather)
+            persisted["weather_imputed"] = True
+            rows[day] = persisted
 
         return WeatherFetchResult(
             provider=self.name,
@@ -214,13 +234,15 @@ class WeatherService:
         self.data = data_service
         self.logger = logger or logging.getLogger("enervision.weather")
         self.persistence_provider = PersistenceWeatherProvider(self.data, self.logger)
+        self.openmeteo_provider = OpenMeteoWeatherProvider(self.logger)
+        self.unavailable_provider = UnavailableFutureWeatherProvider()
         provider_name = getattr(config, "FUTURE_WEATHER_PROVIDER", "unavailable")
         if provider_name == "open-meteo":
-            self.future_provider = OpenMeteoWeatherProvider(self.logger)
+            self.future_provider = self.openmeteo_provider
         elif str(provider_name).strip().lower() in ("persistence", "persistence_baseline", "climatology"):
             self.future_provider = self.persistence_provider
         else:
-            self.future_provider = UnavailableFutureWeatherProvider()
+            self.future_provider = self.unavailable_provider
 
     def resolve_provider(self, name_or_instance) -> FutureWeatherProvider | None:
         if name_or_instance is None:
@@ -231,9 +253,9 @@ class WeatherService:
         if key in ("persistence", "persistence_baseline", "fallback"):
             return self.persistence_provider
         if key == "open-meteo":
-            return OpenMeteoWeatherProvider(self.logger)
+            return self.openmeteo_provider
         if key == "unavailable":
-            return UnavailableFutureWeatherProvider()
+            return self.unavailable_provider
         return None
 
     # ------------------------------------------------------------ observed data
@@ -449,16 +471,20 @@ class WeatherService:
         )
 
     def availability_summary(self) -> dict:
+        is_real = bool(getattr(self.future_provider, "is_real_forecast", False))
+        if self.future_provider.available and is_real:
+            msg = "An NWP future weather provider (Open-Meteo) is integrated for mapped plants with coordinates."
+        elif self.future_provider.available:
+            msg = "Persistence baseline only: carries forward last observed weather (weather_imputed=true; not a real NWP forecast)."
+        else:
+            msg = (
+                "No future weather provider is integrated. Multi-day RF forecasts and "
+                "LSTM horizons above one day require future/intermediate weather."
+            )
         return {
             "future_weather_available": bool(self.future_provider.available),
+            "is_real_forecast": is_real,
             "provider": self.future_provider.name,
             "status": "available" if self.future_provider.available else "unavailable",
-            "message": (
-                "A future weather provider is integrated."
-                if self.future_provider.available
-                else (
-                    "No future weather provider is integrated. Multi-day RF forecasts and "
-                    "LSTM horizons above one day require future/intermediate weather."
-                )
-            ),
+            "message": msg,
         }

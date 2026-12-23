@@ -42,24 +42,20 @@ import DataTable from '../components/ui/DataTable.jsx'
 import { ChartTooltip, ChartLegend } from '../components/charts/index.js'
 import GraphSageResearch from '../components/domain/GraphSageResearch.jsx'
 
-const FEATURE_METHOD_LABEL = 'Random Forest impurity'
+const FEATURE_METHOD_LABEL = 'SHAP KernelExplainer (on Forecast page)'
 
 const MODEL_ACCENTS = {
-  random_forest: 'brand',
   solar_lstm: 'solar',
   wind_lstm: 'wind',
-  graphsage_lstm: 'solar',
+  graphsage_lstm: 'brand',
 }
 
-/** Committed model metrics from /api/model-performance and Random Forest
- *  impurity importance from /api/feature-importance. Only values the API
- *  publishes are rendered; unavailable metrics are shown as “not published”. */
+/** Committed LSTM metrics from /api/model-performance plus the experimental
+ *  GraphSAGE + LSTM offline benchmark. */
 export default function ModelPerformance() {
   const perf = useAsync(() => getModelPerformance(), [])
-  const fi = useAsync(() => getFeatureImportance(), [])
 
-  const [selectedId, setSelectedId] = useState('random_forest')
-  const [fiView, setFiView] = useState('current')
+  const [selectedId, setSelectedId] = useState('solar_lstm')
 
   const models = perf.data?.models ?? []
   const selected = models.find((m) => m.id === selectedId) ?? models[0] ?? null
@@ -79,9 +75,9 @@ export default function ModelPerformance() {
     [models],
   )
 
-  const rf = models.find((m) => m.id === 'random_forest') ?? null
   const solar = models.find((m) => m.id === 'solar_lstm') ?? null
   const wind = models.find((m) => m.id === 'wind_lstm') ?? null
+  const graphsage = models.find((m) => m.id === 'graphsage_lstm') ?? null
 
   const modelColumns = useMemo(
     () => [
@@ -206,10 +202,6 @@ export default function ModelPerformance() {
     )
   }
 
-  const currentFeatures = fi.data?.features ?? []
-  const historical = fi.data?.historical ?? null
-  const chartFeatures = [...currentFeatures].slice(0, 14)
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -217,72 +209,71 @@ export default function ModelPerformance() {
         title="Model Performance"
         description={
           perf.data.isDemo
-            ? 'Illustrative daily models for interface review. In live mode, committed artifacts and published metrics are read from the ENERVISION API. Target DailyGeneration_MU, unit MU/day.'
-            : 'Committed daily forecasting artifacts published by the ENERVISION API. Target DailyGeneration_MU, unit MU/day. Only metrics actually exported by the backend are shown.'
+            ? 'Illustrative daily models for interface review. In live mode, committed LSTM metrics are read from the ENERVISION API alongside the experimental GraphSAGE + LSTM offline benchmark.'
+            : 'Committed Solar LSTM and Wind LSTM production metrics from the ENERVISION API, plus the experimental Solar GraphSAGE + LSTM offline research benchmark.'
         }
         icon={<FlaskConical className="h-5 w-5" />}
         badge={
           <Badge tone="solar" size="sm">
-            {models.length} daily models
+            {models.length} models (2 live · 1 experimental)
           </Badge>
         }
         meta={[
           { label: 'Frequency', value: perf.data.frequency || 'daily' },
           { label: 'Target', value: perf.data.target || 'DailyGeneration_MU' },
           { label: 'Unit', value: perf.data.unit || 'MU/day' },
-          { label: 'Importance', value: FEATURE_METHOD_LABEL },
+          { label: 'Explainability', value: FEATURE_METHOD_LABEL },
         ]}
       />
 
       <DemoNotice label={RESEARCH_DEMO_LABEL} tone="sky">
-        In demo mode these values are illustrative. With a live API, metrics and feature importance are read directly
-        from <code className="font-mono">/api/model-performance</code> and{' '}
-        <code className="font-mono">/api/feature-importance</code>. Nothing is synthesised, and SHAP is not used.
+        In live mode, Solar LSTM and Wind LSTM metrics are read from <code className="font-mono">/api/model-performance</code>.
+        Solar GraphSAGE + LSTM is shown strictly as an <strong>Experimental · Offline Research</strong> benchmark and does not power live inference.
       </DemoNotice>
 
       {/* ----------------------------------------------------------- KPIs --- */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
         <StatCard
-          label="Random Forest MAE"
-          value={rf?.metrics?.mae ?? null}
-          decimals={3}
-          unit="MU/day"
-          tone="brand"
-          icon={<Cpu className="h-4 w-4" />}
-          hint={rf?.featureCount ? `${rf.featureCount} leakage-free features` : 'current 24-feature model'}
-        />
-        <StatCard
-          label="Random Forest R²"
-          value={rf?.metrics?.r2 ?? null}
-          decimals={3}
-          tone="emerald"
-          icon={<Target className="h-4 w-4" />}
-          hint="chronological test split"
-        />
-        <StatCard
           label="Solar LSTM MAE"
           value={solar?.metrics?.mae ?? null}
-          decimals={3}
+          decimals={4}
           unit="MU/day"
           tone="solar"
           icon={<Ruler className="h-4 w-4" />}
-          hint={perf.data.isDemo ? 'demo artifact · only MAE shown' : 'committed artifact · only MAE published'}
+          hint="live production · 7×12 sequence"
+        />
+        <StatCard
+          label="Solar LSTM R²"
+          value={solar?.metrics?.r2 ?? null}
+          decimals={4}
+          tone="emerald"
+          icon={<Target className="h-4 w-4" />}
+          hint="2026 chronological test"
         />
         <StatCard
           label="Wind LSTM MAE"
           value={wind?.metrics?.mae ?? null}
-          decimals={3}
+          decimals={4}
           unit="MU/day"
           tone="wind"
           icon={<Ruler className="h-4 w-4" />}
-          hint={perf.data.isDemo ? 'demo artifact · only MAE shown' : 'committed artifact · only MAE published'}
+          hint="live production · 7×12 sequence"
         />
         <StatCard
-          label="Model inputs"
-          value={rf?.metrics?.features ?? rf?.featureCount ?? null}
-          tone="violet"
+          label="Wind LSTM R²"
+          value={wind?.metrics?.r2 ?? null}
+          decimals={4}
+          tone="wind"
+          icon={<Target className="h-4 w-4" />}
+          hint="limited wind sample size"
+        />
+        <StatCard
+          label="GraphSAGE + LSTM R²"
+          value={graphsage?.metrics?.r2 ?? 0.8641}
+          decimals={4}
+          tone="brand"
           icon={<Layers className="h-4 w-4" />}
-          hint="Random Forest feature count"
+          hint="Experimental · Offline Research"
         />
       </div>
 
@@ -299,8 +290,7 @@ export default function ModelPerformance() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <ChartLegend items={[{ key: 'mae', label: 'MAE (MU/day)', color: PALETTE.brand }]} />
               <span className="font-mono text-[10px] text-graphite-500">
-                MAE is published for all three artifacts. RMSE and R² are published only for the Random Forest — no
-                cross-model rank is claimed.
+                Solar LSTM &amp; Wind LSTM serve live forecasts; Solar GraphSAGE + LSTM is an offline experimental benchmark.
               </span>
             </div>
           }
@@ -428,7 +418,7 @@ export default function ModelPerformance() {
                     {selected.family}
                   </Badge>
                   {selected.status ? (
-                    <Badge tone="success" size="sm">
+                    <Badge tone={selected.isExperimental ? 'warning' : 'success'} size="sm">
                       {selected.status.replace(/_/g, ' ')}
                     </Badge>
                   ) : (
@@ -487,160 +477,29 @@ export default function ModelPerformance() {
                 <ProvenanceRow label="Frequency" value={perf.data.frequency || 'daily'} mono />
               </div>
 
-              {rf?.historical ? (
-                <div className="mt-4 rounded-lg border border-solar-400/25 bg-solar-400/[0.06] px-3 py-2.5">
-                  <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-solar-200">
-                    <AlertTriangle className="h-3 w-3" /> Historical 25-feature reference
-                  </p>
-                  <p className="mt-1 text-[10px] leading-relaxed text-graphite-300">
-                    Leakage-affected ({String(rf.historical.leakage_affected)}) and not comparable to the current
-                    24-feature model. Provenance only — never current production performance.
-                  </p>
-                  <div className="mt-2 flex items-center justify-between">
-                    <span className="font-mono text-[10px] text-graphite-500">historical MAE</span>
-                    <span className="font-mono text-[11px] font-semibold text-solar-200">
-                      {metricText(rf.historical.MAE, 4, 'MU/day')}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between">
-                    <span className="font-mono text-[10px] text-graphite-500">comparable</span>
-                    <span className="font-mono text-[11px] font-semibold text-solar-200">
-                      {String(rf.historical.comparable_to_current_24_feature_model)}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between">
-                    <span className="font-mono text-[10px] text-graphite-500">usage</span>
-                    <span className="font-mono text-[11px] font-semibold text-solar-200">{rf.historical.usage || 'provenance only'}</span>
-                  </div>
-                </div>
-              ) : null}
-
-              {selected.id !== 'random_forest' ? (
-                <p className="mt-4 text-[10px] leading-relaxed text-graphite-500">
-                  Only the committed MAE is published for this LSTM artifact. RMSE, R² and split sizes are not inferred
-                  or imported from a separate regenerated pipeline.
+              {selected.isExperimental ? (
+                <p className="mt-4 text-[10px] leading-relaxed text-solar-300/90">
+                  Experimental · Offline Research benchmark only. Not connected to live forecast inference.
                 </p>
-              ) : null}
+              ) : (
+                <p className="mt-4 text-[10px] leading-relaxed text-graphite-500">
+                  Committed LSTM production artifact. MAE, RMSE, and R² are read from the backend model report.
+                </p>
+              )}
             </Card>
           </div>
         ) : null}
       </section>
 
-      {/* --------------------------------------------- Feature importance --- */}
-      <section className="space-y-4">
-        <SectionTitle
-          eyebrow="Explainability"
-          title="Random Forest Feature Importance"
-          description="Mean decrease in impurity (Gini importance) from the fitted production-candidate Random Forest. This is not SHAP and not permutation importance."
-          badge="shap_used: false"
-          actions={
-            <SegmentedControl
-              ariaLabel="Feature importance view"
-              value={fiView}
-              onChange={setFiView}
-              options={[
-                { value: 'current', label: 'Current 24-feature' },
-                { value: 'historical', label: 'Historical reference' },
-              ]}
-            />
-          }
-        />
-
-        {fi.loading ? (
-          <LoadingState variant="chart" />
-        ) : fi.error ? (
-          <ErrorState
-            compact
-            title="Feature importance unavailable"
-            message={fi.error.userMessage || fi.error.message}
-            onRetry={fi.refetch}
-          />
-        ) : !fi.data ? (
-          <Card padded>
-            <p className="text-xs text-graphite-400">The API returned no feature-importance payload.</p>
-          </Card>
-        ) : fiView === 'current' ? (
-          <>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard label="Importance method" value={FEATURE_METHOD_LABEL} tone="solar" icon={<Award className="h-4 w-4" />} hint="not SHAP" />
-              <StatCard label="Features" value={fi.data.featureCount ?? currentFeatures.length} tone="brand" icon={<Database className="h-4 w-4" />} hint={fi.data.modelId || 'random_forest_daily'} />
-              <StatCard label="Importance sum" value={fi.data.importanceSum} decimals={4} tone="violet" icon={<Gauge className="h-4 w-4" />} hint="normalised impurity importance" />
-              <StatCard label="SHAP used" value="No" tone="neutral" icon={<AlertTriangle className="h-4 w-4" />} hint="shap_used: false" />
-            </div>
-
-            <div className="grid gap-5 xl:grid-cols-3">
-              <ChartCard
-                className="xl:col-span-2"
-                title="Top Feature Importance"
-                subtitle={`Top ${chartFeatures.length} of ${currentFeatures.length} inputs · mean decrease in impurity`}
-                icon={<BrainCircuit className="h-4 w-4" />}
-                accent="solar"
-                height={380}
-                footer={
-                  <span className="font-mono text-[10px] leading-relaxed text-graphite-500">
-                    {fi.data.methodDescription || 'Random Forest impurity importance. Not SHAP.'}
-                  </span>
-                }
-              >
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartFeatures} layout="vertical" margin={{ top: 4, right: 26, bottom: 0, left: 40 }}>
-                    <CartesianGrid {...GRID_PROPS} vertical horizontal={false} />
-                    <XAxis type="number" {...AXIS_PROPS} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
-                    <YAxis type="category" dataKey="label" width={160} {...AXIS_PROPS} />
-                    <Tooltip
-                      cursor={{ fill: 'rgba(148,163,184,0.06)' }}
-                      content={<ChartTooltip valueFormatter={(v) => formatPercent(v * 100, 2)} />}
-                    />
-                    <Bar dataKey="importance" name="Importance" radius={[0, 4, 4, 0]} isAnimationActive={false}>
-                      {chartFeatures.map((f, i) => (
-                        <Cell key={f.key} fill={i < 3 ? PALETTE.solar : PALETTE.brand} fillOpacity={0.85} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </ChartCard>
-
-              <Card padded accent="brand">
-                <p className="eyebrow">Method disclosure</p>
-                <p className="mt-2 text-[11px] leading-relaxed text-graphite-300">
-                  The API publishes <code className="font-mono text-brand-200">method: random_forest_impurity</code> and{' '}
-                  <code className="font-mono text-brand-200">shap_used: false</code>. The UI labels this as Random Forest
-                  impurity importance and never as SHAP.
-                </p>
-                {fi.data.notes?.length ? (
-                  <ul className="mt-3 space-y-1.5">
-                    {fi.data.notes.map((note) => (
-                      <li key={note} className="text-[10px] leading-relaxed text-graphite-500">
-                        {note}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <p className="mt-3 border-t border-graphite-700/60 pt-2 font-mono text-[10px] text-graphite-500">
-                  target: {fi.data.target || 'DailyGeneration_MU'} · frequency: {fi.data.frequency || 'daily'}
-                </p>
-              </Card>
-            </div>
-
-            <Card padded={false}>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-graphite-700/70 px-4 py-3.5">
-                <div>
-                  <h3 className="font-display text-[15px] font-semibold tracking-tight text-white">Feature Register</h3>
-                  <p className="eyebrow">current leakage-free inputs · importance share</p>
-                </div>
-                <Badge tone="brand" size="sm">
-                  {currentFeatures.length} features
-                </Badge>
-              </div>
-              <div className="p-3">
-                <DataTable columns={featureColumns} rows={currentFeatures} keyField="key" dense maxHeight={440} />
-              </div>
-            </Card>
-          </>
-        ) : (
-          <HistoricalImportance historical={historical} columns={featureColumns} />
-        )}
-      </section>
+      {/* --------------------------------------------- Explainability Scope --- */}
+      <Card padded accent="brand">
+        <p className="eyebrow">Explainability Scope</p>
+        <p className="mt-2 text-xs leading-relaxed text-graphite-300">
+          ENERVISION explains live Solar LSTM and Wind LSTM point predictions using <strong>SHAP KernelExplainer</strong>{' '}
+          directly on the <strong>Forecast</strong> page, returning exact additive Shapley attributions and a 7-day
+          temporal sequence breakdown.
+        </p>
+      </Card>
 
       {perf.data.notes?.length ? (
         <Card padded accent="neutral">

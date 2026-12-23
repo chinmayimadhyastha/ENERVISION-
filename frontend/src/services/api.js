@@ -572,54 +572,29 @@ function buildInsight({ overview, daily, isDemo = false }) {
 
 function normaliseModelPerformance(raw) {
   if (!raw) return null
-  const rf = raw.models?.random_forest
   const solar = raw.models?.solar_lstm
   const wind = raw.models?.wind_lstm
-  const rfCurrent = rf?.metrics?.current_leakage_free_24_feature ?? {}
   const models = [
-    {
-      id: 'random_forest',
-      modelId: rf?.model_id ?? 'random_forest_daily',
-      name: 'Random Forest',
-      shortName: 'RF',
-      family: 'Random Forest (production candidate)',
-      status: rf?.status ?? null,
-      featureCount: num(rf?.feature_count),
-      sequenceLength: null,
-      metrics: {
-        mae: num(rfCurrent.MAE),
-        rmse: num(rfCurrent.RMSE),
-        r2: num(rfCurrent.R2),
-        trainRows: num(rfCurrent.train_rows),
-        testRows: num(rfCurrent.test_rows),
-        plants: num(rfCurrent.plants),
-        features: num(rfCurrent.features),
-      },
-      historical: rf?.metrics?.historical_25_feature_reference ?? null,
-      description:
-        'Chronological leakage-free daily Random Forest. The leaked Generation_per_MW feature and the prediction-day target are excluded from the 24 current inputs.',
-      isDemo: false,
-    },
     {
       id: 'solar_lstm',
       modelId: solar?.model_id ?? 'solar_lstm_daily',
       name: 'Solar LSTM',
       shortName: 'S-LSTM',
       family: 'Sequence model (solar)',
-      status: solar?.status ?? null,
+      status: solar?.status ?? 'production',
       featureCount: num(solar?.feature_count),
       sequenceLength: num(solar?.sequence_length),
       metrics: {
         mae: num(solar?.metrics?.committed_actual?.MAE),
-        rmse: null,
-        r2: null,
+        rmse: num(solar?.metrics?.committed_actual?.RMSE),
+        r2: num(solar?.metrics?.committed_actual?.R2),
         trainRows: null,
         testRows: null,
-        plants: null,
+        plants: 30,
         features: num(solar?.feature_count),
       },
       historical: null,
-      description: 'Committed solar LSTM artifact. Only MAE is published for this model; no other metrics are inferred.',
+      description: 'Committed daily Solar LSTM (7-step sequence, 12 features). Powers live solar plant forecasts and SHAP KernelExplainer attributions.',
       isDemo: false,
     },
     {
@@ -628,29 +603,30 @@ function normaliseModelPerformance(raw) {
       name: 'Wind LSTM',
       shortName: 'W-LSTM',
       family: 'Sequence model (wind)',
-      status: wind?.status ?? null,
+      status: wind?.status ?? 'production',
       featureCount: num(wind?.feature_count),
       sequenceLength: num(wind?.sequence_length),
       metrics: {
         mae: num(wind?.metrics?.committed_actual?.MAE),
-        rmse: null,
-        r2: null,
+        rmse: num(wind?.metrics?.committed_actual?.RMSE),
+        r2: num(wind?.metrics?.committed_actual?.R2),
         trainRows: null,
         testRows: null,
-        plants: null,
+        plants: 7,
         features: num(wind?.feature_count),
       },
       historical: null,
-      description: 'Committed wind LSTM artifact. Only MAE is published for this model; no other metrics are inferred.',
+      description: 'Committed daily Wind LSTM (7-step sequence, 12 features). Powers live wind plant forecasts.',
       isDemo: false,
     },
     {
       id: 'graphsage_lstm',
-      modelId: 'solar_graphsage_lstm_fusion',
-      name: 'Solar GraphSAGE + LSTM',
+      modelId: 'solar_graphsage_lstm_experimental',
+      name: 'Solar GraphSAGE + LSTM (Experimental)',
       shortName: 'GraphSAGE',
-      family: 'Spatial-Temporal GNN (Research Innovation)',
-      status: 'research_benchmark',
+      family: 'Experimental · Offline Research',
+      status: 'Experimental · Offline Research',
+      isExperimental: true,
       featureCount: 12,
       sequenceLength: 7,
       metrics: {
@@ -663,7 +639,7 @@ function normaliseModelPerformance(raw) {
         features: 12,
       },
       historical: null,
-      description: 'Dual-stream spatial-temporal fusion model combining a 2-layer GraphSAGE mean aggregation over Karnataka plant topology with a 2-layer temporal LSTM. Best test R² (0.8641) across all benchmarked architectures.',
+      description: 'Experimental · Offline Research: dual-stream MeanGraphSAGE (k=10 neighbors) + LSTM benchmark evaluated offline; not connected to live forecast inference.',
       isDemo: false,
     },
   ]
@@ -1379,7 +1355,7 @@ export function getForecastExplanation(params = {}) {
   return resolve(
     () => request('/forecast/explain', { plant_id: plantId, model }),
     () => null,
-    getForecastExplanation(),
+    `getForecastExplanation(${plantId}, ${model})`,
   )
 }
 

@@ -3,10 +3,7 @@ import { cx } from '../../utils/format.js'
 import EmptyState from './EmptyState.jsx'
 
 /**
- * Responsive data table.
- *
- * columns: [{ key, header, align, className, sortable, render(row, index) }]
- * Sticky header, horizontal scroll on small screens, optional row click.
+ * Responsive data table styled for warm cream/ivory surfaces.
  */
 export default function DataTable({
   columns = [],
@@ -31,18 +28,18 @@ export default function DataTable({
 
   if (!rows.length) {
     return (
-      <div className={cx('rounded-lg border border-dashed border-graphite-650 bg-graphite-900/40', className)}>
+      <div className={cx('rounded-xl border border-dashed border-[#d8d0bc] bg-[#fbfaf5]', className)}>
         <EmptyState title={emptyTitle} description={emptyDescription} />
       </div>
     )
   }
 
   return (
-    <div className={cx('relative overflow-hidden rounded-lg border border-graphite-700/80', className)}>
+    <div className={cx('relative overflow-hidden rounded-xl border border-[#e4decb] bg-[#fbfaf5]', className)}>
       <div className="ev-scroll overflow-x-auto" style={maxHeight ? { maxHeight } : undefined}>
         <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead>
-            <tr className="sticky top-0 z-10 bg-graphite-900/95 backdrop-blur">
+            <tr className="sticky top-0 z-10 bg-[#f0ece0]">
               {columns.map((col) => {
                 const align = col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'
                 const isSorted = sort?.key === col.key
@@ -52,10 +49,10 @@ export default function DataTable({
                     scope="col"
                     onClick={() => handleSort(col)}
                     className={cx(
-                      'border-b border-graphite-700 bg-graphite-900/95 px-4 py-2.5',
-                      'text-[10px] font-bold uppercase tracking-[0.12em] text-graphite-400',
+                      'border-b border-[#e4decb] bg-[#f0ece0] px-4 py-2.5',
+                      'text-[10px] font-bold uppercase tracking-[0.12em] text-[#4f5147]',
                       align,
-                      col.sortable && 'cursor-pointer select-none hover:text-graphite-100',
+                      col.sortable && 'cursor-pointer select-none hover:text-[#142118]',
                       col.className,
                     )}
                   >
@@ -64,12 +61,12 @@ export default function DataTable({
                       {col.sortable ? (
                         isSorted ? (
                           sort.dir === 'asc' ? (
-                            <ArrowUp className="h-3 w-3 text-brand-300" />
+                            <ArrowUp className="h-3 w-3 text-[#2e6f40]" />
                           ) : (
-                            <ArrowDown className="h-3 w-3 text-brand-300" />
+                            <ArrowDown className="h-3 w-3 text-[#2e6f40]" />
                           )
                         ) : (
-                          <ChevronsUpDown className="h-3 w-3 text-graphite-500" />
+                          <ChevronsUpDown className="h-3 w-3 text-[#9c9583]" />
                         )
                       ) : null}
                     </span>
@@ -84,16 +81,16 @@ export default function DataTable({
                 key={row[keyField] ?? i}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={cx(
-                  'group border-b border-graphite-800/80 transition-colors last:border-0',
-                  onRowClick && 'cursor-pointer hover:bg-white/[0.035]',
-                  !onRowClick && 'hover:bg-white/[0.02]',
+                  'group border-b border-[#f0ece0] transition-colors last:border-0',
+                  onRowClick && 'cursor-pointer hover:bg-[#eef6f0]/70',
+                  !onRowClick && 'hover:bg-[#f5f2e9]',
                 )}
               >
                 {columns.map((col) => {
                   const align =
                     col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'
                   return (
-                    <td key={col.key} className={cx(cellPad, 'align-middle text-graphite-200', align, col.className)}>
+                    <td key={col.key} className={cx(cellPad, 'align-middle text-[#212b22]', align, col.className)}>
                       {col.render ? col.render(row, i) : row[col.key]}
                     </td>
                   )

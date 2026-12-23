@@ -14,6 +14,7 @@ import {
 import { AlertTriangle, CalendarDays, CloudSun, Gauge, LineChart, Target, TrendingUp, Zap } from 'lucide-react'
 
 import { getForecast, getGenerationHistory, getPlants, getWeather } from '../services/api.js'
+import { useLanguage } from '../context/LanguageContext.jsx'
 import useAsync from '../hooks/useAsync.js'
 import { formatDate, formatDateShort, formatMU, formatNumber } from '../utils/format.js'
 import {
@@ -57,6 +58,8 @@ const STATUS_COPY = {
 }
 
 export default function Forecast() {
+  const { language } = useLanguage()
+  const isKn = language === 'kn'
   const plantsAsync = useAsync(() => getPlants(), [])
   const plants = useMemo(() => plantsAsync.data ?? [], [plantsAsync.data])
 
@@ -188,9 +191,13 @@ export default function Forecast() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Daily Forecasting"
-        title="Generation Forecast"
-        description="Daily plant generation forecast for the next 1–7 days. Target DailyGeneration_MU, unit MU/day. No hourly values are produced by this API."
+        eyebrow={isKn ? 'ದೈನಂದಿನ ಮುನ್ಸೂಚನೆ' : 'Daily Forecasting'}
+        title={isKn ? 'ಉತ್ಪಾದನಾ ಮುನ್ಸೂಚನೆ' : 'Generation Forecast'}
+        description={
+          isKn
+            ? 'ಮುಂದಿನ 1–7 ದಿನಗಳ ಸಸ್ಯವಾರು ದೈನಂದಿನ ವಿದ್ಯುತ್ ಉತ್ಪಾದನಾ ಮುನ್ಸೂಚನೆ (MU/ದಿನ).'
+            : 'Daily plant generation forecast for the next 1–7 days. Target DailyGeneration_MU, unit MU/day. No hourly values are produced by this API.'
+        }
         icon={<LineChart className="h-5 w-5" />}
         badge={
           <Badge tone="violet" size="sm">
@@ -438,13 +445,19 @@ export default function Forecast() {
 
                 <Card padded accent="brand" className="flex flex-col justify-between gap-4">
                   <div>
-                    <p className="eyebrow">Model confidence</p>
+                    <p className="eyebrow">{isKn ? 'ಮಾದರಿ ವಿಶ್ವಾಸಾರ್ಹತೆ' : 'Model confidence'}</p>
                     <p className="mt-2 font-display text-xl font-bold text-white">
-                      {forecast.confidence ? 'Calibrated (P10/P50/P90)' : 'Not calibrated'}
+                      {forecast.confidence || forecast.points.some((p) => p.p10 != null)
+                        ? isKn
+                          ? 'P10 / P50 / P90 ಶ್ರೇಣಿ'
+                          : 'P10 / P50 / P90 Intervals'
+                        : isKn
+                          ? 'ಮಾಪನಾಂಕ ಲಭ್ಯವಿಲ್ಲ'
+                          : 'Not calibrated'}
                     </p>
                     <p className="mt-2 text-[11px] leading-relaxed text-graphite-400">
                       {forecast.confidenceNote ||
-                        'Calibrated 80% coverage interval [P10, P90] generated with pinball loss quantile gradient boosting.'}
+                        '80% prediction intervals [P10, P90] are empirical on historical data; future coverage is not guaranteed.'}
                     </p>
                   </div>
                   <div className="rounded-lg border border-graphite-700/60 bg-graphite-850/40 px-3 py-2">
@@ -456,10 +469,8 @@ export default function Forecast() {
                       {forecast.isDemo
                         ? 'Demo mode uses an illustrative daily generator; committed models are used only in live mode.'
                         : model === 'auto'
-                          ? 'Auto selects the type-specific LSTM (solar/wind).'
-                          : model === 'rf'
-                            ? 'Random Forest daily model.'
-                            : 'Type-specific LSTM daily model.'}
+                          ? 'Auto selects the type-specific LSTM (Solar LSTM / Wind LSTM).'
+                          : 'Type-specific LSTM daily model.'}
                     </p>
                   </div>
                 </Card>
@@ -562,8 +573,10 @@ export default function Forecast() {
               <Card padded={false}>
                 <div className="flex items-center justify-between border-b border-graphite-700/70 px-4 py-3.5">
                   <div>
-                    <h3 className="font-display text-[15px] font-semibold tracking-tight text-white">Daily steps</h3>
-                    <p className="eyebrow">one row per forecast day · MU/day</p>
+                    <h3 className="font-display text-[15px] font-semibold tracking-tight text-white">
+                      {isKn ? 'ದೈನಂದಿನ ಮುನ್ಸೂಚನೆ ಹಂತಗಳು' : 'Daily steps'}
+                    </h3>
+                    <p className="eyebrow">{isKn ? 'ಪ್ರತಿ ದಿನಕ್ಕೆ ಒಂದು ಸಾಲು · MU/ದಿನ' : 'one row per forecast day · MU/day'}</p>
                   </div>
                   <span className="font-mono text-[11px] text-graphite-400">
                     {forecast.points.length} {forecast.points.length === 1 ? 'day' : 'days'}
@@ -610,15 +623,51 @@ export default function Forecast() {
               {weatherCurrent ? <WeatherEnergyLink weather={weatherCurrent} /> : null}
               <Card padded accent="solar">
                 <p className="flex items-center gap-1.5 eyebrow">
-                  <CloudSun className="h-3 w-3 text-solar-300" /> Future weather availability
+                  <CloudSun className="h-3 w-3 text-solar-300" />{' '}
+                  {isKn ? 'ಭವಿಷ್ಯದ ಹವಾಮಾನ ಮಾಹಿತಿ ಲಭ್ಯತೆ' : 'Future weather availability'}
                 </p>
-                <p className="mt-2 text-[11px] leading-relaxed text-graphite-300">
-                  {forecast?.futureWeather?.future_weather_available
-                    ? 'A future-weather provider is configured for this deployment.'
-                    : 'No future-weather provider is configured. Historical weather is never reused or truncated as a forecast, so multi-day predictions remain unavailable unless the required future weather is supplied.'}
-                </p>
+                {(() => {
+                  const fw = forecast?.futureWeather
+                  const provider = fw?.provider || forecast?.requiredWeather?.provider || 'unavailable'
+                  const providerAvailable = Boolean(fw?.provider_available ?? fw?.future_weather_available)
+                  const isPersistence = provider === 'persistence_baseline' || Boolean(fw?.weather_imputed)
+                  const isRealNwp = Boolean(fw?.is_forecast) && provider === 'open-meteo'
+
+                  if (isRealNwp && providerAvailable) {
+                    return (
+                      <p className="mt-2 text-[11px] leading-relaxed text-graphite-300">
+                        {isKn
+                          ? 'ನೈಜ NWP ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ ಪೂರೈಕೆದಾರ (Open-Meteo) ಸಕ್ರಿಯವಾಗಿದೆ.'
+                          : 'A real NWP weather forecast provider (Open-Meteo) is configured for mapped plants with coordinates.'}
+                      </p>
+                    )
+                  }
+                  if (isPersistence && providerAvailable) {
+                    return (
+                      <div className="mt-2 space-y-1.5">
+                        <p className="text-[11px] font-semibold text-solar-200">
+                          {isKn ? 'ಸ್ಥಿರತೆ ಆಧಾರಿತ ಹವಾಮಾನ ಮುಂದುವರಿಕೆ (Persistence)' : 'Persistence-based weather continuation'}
+                        </p>
+                        <p className="text-[11px] leading-relaxed text-graphite-300">
+                          {isKn
+                            ? 'ಭವಿಷ್ಯದ ಹವಾಮಾನ ಮೌಲ್ಯಗಳನ್ನು ಇತ್ತೀಚಿನ ಗಮನಿಸಿದ ಹವಾಮಾನದಿಂದ ಮುಂದುವರಿಸಲಾಗಿದೆ; ಇದು ನೈಜ ಹವಾಮಾನ ಮುನ್ಸೂಚನಾ ಸೇವೆಯಲ್ಲ.'
+                            : 'Future weather values for multi-day horizons are imputed from recent observed conditions (persistence continuation), not supplied by a genuine weather forecast service.'}
+                        </p>
+                      </div>
+                    )
+                  }
+                  return (
+                    <p className="mt-2 text-[11px] leading-relaxed text-graphite-300">
+                      {isKn
+                        ? 'ಭವಿಷ್ಯದ ಹವಾಮಾನ ಪೂರೈಕೆದಾರ ಲಭ್ಯವಿಲ್ಲ. ದಿನ-1 LSTM ಮುನ್ಸೂಚನೆಗೆ ಭವಿಷ್ಯದ ಹವಾಮಾನ ಅಗತ್ಯವಿಲ್ಲ.'
+                        : 'No future-weather provider is configured. Historical weather is never relabelled as a forecast, and multi-day horizons remain unavailable unless persistence or an NWP provider is used.'}
+                    </p>
+                  )
+                })()}
                 <p className="mt-2 font-mono text-[10px] text-graphite-500">
                   provider: {forecast?.futureWeather?.provider || forecast?.requiredWeather?.provider || 'unavailable'}
+                  {forecast?.futureWeather?.weather_imputed ? ' · weather_imputed: true' : ''}
+                  {forecast?.futureWeather ? ` · is_forecast: ${String(Boolean(forecast.futureWeather.is_forecast))}` : ''}
                 </p>
               </Card>
             </div>
@@ -629,13 +678,13 @@ export default function Forecast() {
   )
 }
 
-function BigStat({ label, value, unit, tone = 'text-white' }) {
+function BigStat({ label, value, unit, tone = 'text-slate-900' }) {
   return (
-    <div className="rounded-lg border border-graphite-700/70 bg-graphite-850/50 px-3.5 py-3">
+    <div className="rounded-md border border-slate-200 bg-slate-50 px-3.5 py-3">
       <p className="eyebrow">{label}</p>
       <p className={`mt-1 font-display text-xl font-bold tabular-nums ${tone}`}>
         {value}
-        {unit ? <span className="ml-1 text-[11px] font-semibold text-graphite-500">{unit}</span> : null}
+        {unit ? <span className="ml-1 text-[11px] font-semibold text-slate-500">{unit}</span> : null}
       </p>
     </div>
   )
@@ -643,9 +692,9 @@ function BigStat({ label, value, unit, tone = 'text-white' }) {
 
 function WeatherPill({ label, value }) {
   return (
-    <div className="flex items-center justify-between rounded-lg border border-graphite-700/60 bg-graphite-900/40 px-3 py-2">
+    <div className="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
       <span className="eyebrow">{label}</span>
-      <span className="truncate font-mono text-[11px] font-semibold text-graphite-200">{value}</span>
+      <span className="truncate font-mono text-[11px] font-semibold text-slate-800">{value}</span>
     </div>
   )
 }

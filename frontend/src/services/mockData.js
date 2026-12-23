@@ -616,8 +616,8 @@ export const DATA_SOURCES = [
 export const TECH_STACK = [
   { group: 'Frontend', items: ['React 18', 'Vite', 'JavaScript (ES2022)', 'Tailwind CSS', 'React Router', 'Recharts', 'Lucide React'] },
   { group: 'Data & API', items: ['Flask REST API', 'Daily JSON contract', 'Centralised service layer', 'Environment-driven demo/live switch', 'No silent mock fallback'] },
-  { group: 'ML / Modelling (research)', items: ['Random Forest (24 features)', 'Solar LSTM', 'Wind LSTM', 'Chronological split', 'Committed artifacts'] },
-  { group: 'Explainability', items: ['Random Forest impurity importance', 'Provenance separation', 'No SHAP', 'No prediction intervals'] },
+  { group: 'ML / Modelling', items: ['Solar LSTM (7×12)', 'Wind LSTM (7×12)', 'Experimental GraphSAGE + LSTM', 'P10 / P50 / P90 intervals', 'Chronological split'] },
+  { group: 'Explainability', items: ['SHAP KernelExplainer (LSTM)', '7-day sequence breakdown', 'Shapley efficiency check', 'Empirical uncertainty bounds'] },
 ]
 
 export const ARCHITECTURE_STEPS = [
@@ -642,13 +642,13 @@ export const ARCHITECTURE_STEPS = [
   {
     step: '04',
     title: 'Daily Modelling',
-    body: 'A current leakage-free 24-feature Random Forest and type-specific solar/wind LSTM artifacts are loaded from committed model files.',
+    body: 'Type-specific Solar and Wind LSTM artifacts are loaded from committed model files; GraphSAGE + LSTM is evaluated offline as an experimental spatial-temporal model.',
     icon: 'BrainCircuit',
   },
   {
     step: '05',
     title: 'Evaluation & Explainability',
-    body: 'MAE is published for all committed models, with RMSE and R² for the current Random Forest. Feature importance is Random Forest mean decrease in impurity — not SHAP.',
+    body: 'MAE, RMSE, and R² are published for committed LSTM models alongside SHAP KernelExplainer attributions and P10/P50/P90 uncertainty intervals.',
     icon: 'Activity',
   },
   {
@@ -662,9 +662,9 @@ export const ARCHITECTURE_STEPS = [
 export const OBJECTIVES = [
   'Assemble a plant-wise daily renewable generation dataset for Karnataka by combining CEA generation records with NASA POWER observed weather series.',
   'Engineer daily weather, calendar, lag and rolling-window features that capture the physical drivers of solar and wind output.',
-  'Train and evaluate the committed daily models: a leakage-free Random Forest and type-specific solar and wind LSTMs.',
-  'Report only metrics published by the API — MAE for all committed models, plus RMSE and R² for the current Random Forest — under a chronological split.',
-  'Provide honest explainability through Random Forest impurity importance and clearly separated provenance, never claiming SHAP.',
+  'Train and evaluate type-specific Solar and Wind LSTM models alongside an experimental GraphSAGE + LSTM spatial-temporal benchmark.',
+  'Report committed MAE, RMSE, and R² metrics under a strict chronological split.',
+  'Provide local SHAP KernelExplainer attributions for LSTM forecasts and empirical P10/P50/P90 prediction intervals.',
   'Deliver the result through a decision-support dashboard that presents observed daily generation, daily forecasts and descriptive analytics for Karnataka plants.',
 ]
 
@@ -680,9 +680,9 @@ export const PROBLEM_STATEMENT = {
 }
 
 export const FUTURE_SCOPE = [
-  'Integrate a future-weather provider so Random Forest and multi-day LSTM horizons can return predictions instead of an honest unavailable state.',
+  'Integrate a live NWP future-weather provider across all 37 plants once full plant coordinates are verified.',
   'Expand coverage from the monitored fleet to the full Karnataka plant registry as new observed data arrives.',
-  'Add probabilistic / quantile forecasts and formal prediction intervals calibrated on held-out data.',
+  'Improve Wind P10–P90 conformal calibration and horizon-aware uncertainty widening.',
   'Extend the daily horizon to week-ahead scheduling with uncertainty-aware dispatch recommendations.',
   'Introduce automated retraining and drift monitoring as new CEA and NASA POWER data arrives.',
   'Add anomaly detection for underperformance and predictive maintenance signals per asset.',

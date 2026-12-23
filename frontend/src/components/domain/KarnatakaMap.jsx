@@ -121,9 +121,9 @@ export default function KarnatakaMap({
               <path
                 key={d.name}
                 d={d.d}
-                fill={hot ? 'rgba(45,212,191,0.09)' : 'rgba(148,163,184,0.035)'}
-                stroke={hot ? 'rgba(45,212,191,0.35)' : 'rgba(148,163,184,0.16)'}
-                strokeWidth={hot ? 1.1 : 0.8}
+                fill={hot ? '#ead4a2' : '#f5e6c4'}
+                stroke={hot ? '#b88635' : '#d5b97d'}
+                strokeWidth={hot ? 1.2 : 0.85}
                 vectorEffect="non-scaling-stroke"
               />
             )
@@ -197,7 +197,7 @@ export default function KarnatakaMap({
                     x={n.r + 5}
                     y={0}
                     dy="0.32em"
-                    fill="rgba(219,226,233,0.72)"
+                    fill="#212b22"
                     fontSize={13}
                     fontFamily="'JetBrains Mono', monospace"
                   >
@@ -216,9 +216,9 @@ export default function KarnatakaMap({
           className="pointer-events-none absolute z-20 w-56 -translate-x-1/2 -translate-y-[calc(100%+14px)] animate-fade-in"
           style={{ left: `${(active.x / VW) * 100}%`, top: `${(active.y / VH) * 100}%` }}
         >
-          <div className="panel overflow-hidden p-3 shadow-panel-lg">
-            <p className="font-display text-[13px] font-bold leading-snug text-white">{active.plant.name}</p>
-            <p className="mt-0.5 text-[11px] text-graphite-400">
+          <div className="rounded-lg border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur">
+            <p className="font-display text-[13px] font-bold leading-snug text-slate-900">{active.plant.name}</p>
+            <p className="mt-0.5 text-[11px] text-slate-500">
               {active.plant.district || 'Karnataka'}
               {active.plant.owner ? ` · ${active.plant.owner}` : ''}
             </p>
@@ -227,22 +227,22 @@ export default function KarnatakaMap({
             </div>
             <div className="mt-2 grid grid-cols-3 gap-2">
               <div>
-                <p className="text-[9px] uppercase tracking-wide text-graphite-500">Capacity</p>
-                <p className="font-mono text-[11px] font-bold text-white">
+                <p className="text-[9px] uppercase tracking-wide text-slate-500">Capacity</p>
+                <p className="font-mono text-[11px] font-bold text-slate-900">
                   {active.plant.capacityMW === null || active.plant.capacityMW === undefined
                     ? '—'
                     : `${formatNumber(active.plant.capacityMW, 0)} MW`}
                 </p>
               </div>
               <div>
-                <p className="text-[9px] uppercase tracking-wide text-graphite-500">Latest day</p>
-                <p className="font-mono text-[11px] font-bold text-white">
+                <p className="text-[9px] uppercase tracking-wide text-slate-500">Latest day</p>
+                <p className="font-mono text-[11px] font-bold text-slate-900">
                   {formatMU(active.plant.latestGenerationMU, 2)}
                 </p>
               </div>
               <div>
-                <p className="text-[9px] uppercase tracking-wide text-graphite-500">Observed</p>
-                <p className="font-mono text-[11px] font-bold text-white">
+                <p className="text-[9px] uppercase tracking-wide text-slate-500">Observed</p>
+                <p className="font-mono text-[11px] font-bold text-slate-900">
                   {active.plant.latestGenerationDate ? formatDate(active.plant.latestGenerationDate) : '—'}
                 </p>
               </div>

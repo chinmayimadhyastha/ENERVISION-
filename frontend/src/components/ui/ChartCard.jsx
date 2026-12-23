@@ -24,14 +24,14 @@ export default function ChartCard({
   return (
     <div
       className={cx(
-        'panel flex h-full flex-col overflow-hidden',
+        'relative flex h-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm',
         accent !== 'none' &&
           cx(
-            'before:absolute before:inset-x-0 before:top-0 before:h-px before:content-[""]',
-            accent === 'solar' && 'before:bg-solar-400',
-            accent === 'wind' && 'before:bg-wind-400',
-            accent === 'violet' && 'before:bg-violet-400',
-            accent === 'brand' && 'before:bg-brand-400',
+            'before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:content-[""]',
+            accent === 'solar' && 'before:bg-solar-500',
+            accent === 'wind' && 'before:bg-wind-500',
+            accent === 'violet' && 'before:bg-violet-500',
+            accent === 'brand' && 'before:bg-brand-500',
           ),
         padded && 'p-4 sm:p-5',
         className,

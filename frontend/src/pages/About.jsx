@@ -45,25 +45,25 @@ import RadialGauge from '../components/domain/RadialGauge.jsx'
 
 const MODEL_SUMMARY = [
   {
-    name: 'Random Forest',
-    family: 'Daily production candidate',
-    short: 'RF',
-    tone: 'brand',
-    note: 'Current leakage-free 24-feature daily model. MAE, RMSE and R² are published by the API.',
-  },
-  {
     name: 'Solar LSTM',
-    family: 'Type-specific sequence model',
+    family: 'Type-specific sequence model (live)',
     short: 'S-LSTM',
     tone: 'solar',
-    note: 'Committed solar daily artifact. Only the committed MAE is published — no other metric is inferred.',
+    note: 'Committed 7-step, 12-feature solar LSTM serving live forecasts with SHAP KernelExplainer attributions.',
   },
   {
     name: 'Wind LSTM',
-    family: 'Type-specific sequence model',
+    family: 'Type-specific sequence model (live)',
     short: 'W-LSTM',
     tone: 'wind',
-    note: 'Committed wind daily artifact. Only the committed MAE is published — no other metric is inferred.',
+    note: 'Committed 7-step, 12-feature wind LSTM serving live wind plant forecasts.',
+  },
+  {
+    name: 'Solar GraphSAGE + LSTM',
+    family: 'Experimental · Offline Research',
+    short: 'GNN-LSTM',
+    tone: 'brand',
+    note: 'Independently evaluated experimental spatial-temporal model; not connected to live forecast inference.',
   },
 ]
 
@@ -100,8 +100,8 @@ const DATA_FLOW = [
   { icon: Factory, label: 'Plant master data', sub: 'Capacity · coordinates' },
   { icon: Filter, label: 'Preprocess & join', sub: 'Clean · align · QC' },
   { icon: Wrench, label: 'Feature engineering', sub: 'Weather · lags · calendar' },
-  { icon: BrainCircuit, label: 'Daily forecasting', sub: 'RF · solar/wind LSTM' },
-  { icon: ShieldCheck, label: 'Explainability', sub: 'Impurity importance (not SHAP)' },
+  { icon: BrainCircuit, label: 'Daily forecasting', sub: 'Solar & Wind LSTM' },
+  { icon: ShieldCheck, label: 'Explainability', sub: 'LSTM SHAP · P10/P50/P90' },
   { icon: LayoutDashboard, label: 'Decision support', sub: 'This dashboard' },
 ]
 
@@ -123,10 +123,10 @@ const TECH_ICONS = { Frontend: Globe2, 'Data & API': Server, 'ML / Modelling (re
 const TECH_TONE = { Frontend: 'brand', 'Data & API': 'wind', 'ML / Modelling (research)': 'violet', Explainability: 'solar' }
 
 const ICON_TONES = {
-  brand: 'border-brand-400/25 bg-brand-400/10 text-brand-300',
-  solar: 'border-solar-400/25 bg-solar-400/10 text-solar-300',
-  wind: 'border-wind-400/25 bg-wind-400/10 text-wind-300',
-  violet: 'border-violet-400/25 bg-violet-400/10 text-violet-300',
+  brand: 'border-brand-200 bg-brand-50 text-brand-600',
+  solar: 'border-amber-200 bg-amber-50 text-amber-600',
+  wind: 'border-sky-200 bg-sky-50 text-sky-600',
+  violet: 'border-violet-200 bg-violet-50 text-violet-600',
 }
 
 /* -------------------------------------------------------------------------- */
@@ -143,10 +143,10 @@ function IconTile({ icon, tone = 'brand', className = '' }) {
 
 function MiniTile({ label, value, sub }) {
   return (
-    <div className="rounded-lg border border-graphite-700/60 bg-graphite-850/50 px-3 py-2.5">
+    <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5">
       <p className="eyebrow">{label}</p>
-      <p className="mt-0.5 font-display text-sm font-bold text-white">{value}</p>
-      {sub ? <p className="text-[10px] leading-snug text-graphite-500">{sub}</p> : null}
+      <p className="mt-0.5 font-display text-sm font-bold text-slate-900">{value}</p>
+      {sub ? <p className="text-[10px] leading-snug text-slate-500">{sub}</p> : null}
     </div>
   )
 }
@@ -201,40 +201,45 @@ export default function About() {
       />
 
       {/* ------------------------------------------------------------- Hero --- */}
-      <Card accent="brand" className="relative overflow-hidden p-6 sm:p-8">
-        <div className="pointer-events-none absolute inset-0 ev-grid opacity-[0.35]" aria-hidden />
-        <div className="pointer-events-none absolute inset-0 ev-contour ev-fade-mask opacity-70" aria-hidden />
-        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-brand-500/15 blur-3xl" aria-hidden />
-
+      <section className="portal-hero relative overflow-hidden rounded-2xl border border-[#244734] bg-[#142c1f] p-6 sm:p-8 text-white shadow-md">
+        <div
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-30"
+          style={{ backgroundImage: "url('/images/wind-sunset.jpg')" }}
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0e2116]/95 via-[#142c1f]/85 to-[#142c1f]/65"
+          aria-hidden
+        />
         <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <Badge tone="brand" size="sm" dot pulse>
+            <Badge tone="warning" size="sm" dot pulse>
               AI-powered renewable energy intelligence
             </Badge>
-            <h2 className="mt-4 font-display text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">
-              Forecasting Karnataka&rsquo;s daily solar and wind generation, plant by plant.
+            <h2 className="mt-4 font-display text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl keep-white">
+              About ENERVISION — Empowering Karnataka with intelligent renewable forecasting.
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-graphite-300">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#d7eadc]">
               ENERVISION brings together CEA daily generation records and NASA POWER observed weather, engineers the
-              physical drivers of renewable output, serves committed Random Forest and type-specific LSTM artifacts, and
-              surfaces the results through an honest decision-support dashboard. The target is{' '}
-              <span className="font-mono text-brand-200">DailyGeneration_MU</span> in{' '}
-              <span className="font-mono text-brand-200">MU/day</span>.
+              physical drivers of renewable output, serves committed Solar and Wind LSTM artifacts, and surfaces the
+              results through an honest decision-support dashboard. The target is{' '}
+              <span className="font-mono font-semibold text-[#f8d468]">DailyGeneration_MU</span> in{' '}
+              <span className="font-mono font-semibold text-[#f8d468]">MU/day</span>.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              {['Plant-wise daily forecasting', 'Three committed models', 'Impurity importance (not SHAP)', 'Descriptive daily analytics'].map((t) => (
+              {['Plant-wise daily forecasting', 'Solar & Wind LSTM models', 'SHAP explainability', 'P10/P50/P90 intervals'].map((t) => (
                 <span
                   key={t}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-graphite-200 ring-1 ring-inset ring-white/10"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/25 px-2.5 py-1.5 text-[11px] font-semibold text-[#eef6f0]"
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5 text-brand-300" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#f8d468]" />
                   {t}
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="rounded-xl border border-graphite-700/70 bg-graphite-950/50 p-4">
+          <div className="rounded-xl border border-[#e4decb] bg-[#fbfaf5] p-4 text-[#142118] shadow-sm">
             <div className="flex items-center justify-between">
               <p className="eyebrow">Fleet composition</p>
               <Badge tone="neutral" size="sm" mono>
@@ -245,28 +250,35 @@ export default function About() {
               <RadialGauge value={solarPct} valueText={String(solarCount)} label="Solar" sublabel="plants" color={PALETTE.solar} />
               <RadialGauge value={windPct} valueText={String(windCount)} label="Wind" sublabel="plants" color={PALETTE.wind} />
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-graphite-700/60 pt-3">
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3">
               <div>
                 <p className="eyebrow">Installed</p>
-                <p className="font-display text-sm font-bold text-white tabular">
+                <p className="font-display text-sm font-bold text-slate-900 tabular">
                   {plantsAsync.loading ? '—' : `${formatNumber(totalCapacity)} MW`}
                 </p>
               </div>
               <div>
                 <p className="eyebrow">Districts</p>
-                <p className="font-display text-sm font-bold text-white tabular">
+                <p className="font-display text-sm font-bold text-slate-900 tabular">
                   {plantsAsync.loading ? '—' : formatNumber(districts.length)}
                 </p>
               </div>
             </div>
+            <div className="mt-3 overflow-hidden rounded-md border border-slate-200">
+              <img
+                src="/images/eco-bulb.jpg"
+                alt="Clean renewable energy vision"
+                className="h-28 w-full object-cover"
+              />
+            </div>
             {plantsAsync.error ? (
-              <p className="mt-3 text-[10px] leading-relaxed text-solar-300">
+              <p className="mt-3 text-[10px] leading-relaxed text-amber-700">
                 Plant registry unavailable: {plantsAsync.error.userMessage || plantsAsync.error.message}
               </p>
             ) : null}
           </div>
         </div>
-      </Card>
+      </section>
 
       {/* -------------------------------------------------------- KPI strip --- */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -289,11 +301,11 @@ export default function About() {
           }
         />
         <StatCard
-          label={API_MODE === 'live' ? 'Committed models' : 'Models'}
+          label="Forecasting Models"
           value={MODEL_SUMMARY.length}
           tone="violet"
           icon={<BrainCircuit className="h-4 w-4" />}
-          hint="Random Forest · solar/wind LSTM"
+          hint="Solar/Wind LSTM · GraphSAGE (exp.)"
         />
         <StatCard
           label="Forecast horizon"
@@ -501,14 +513,14 @@ export default function About() {
           </div>
           <p className="mt-3 text-sm leading-relaxed text-graphite-300">
             Rather than producing a single state-level number, ENERVISION preserves plant identity and renewable type.
-            The Random Forest is trained on fleet-wide daily rows, while dedicated solar and wind LSTM artifacts model
-            each technology. Inputs are daily observed records; no hourly resolution is claimed.
+            Dedicated Solar and Wind LSTM artifacts model each technology from 7-day daily sequences. Inputs are daily
+            observed records; no hourly resolution is claimed.
           </p>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <MiniTile label="Target" value="DailyGeneration_MU" sub="Observed daily generation" />
             <MiniTile label="Unit" value="MU/day" sub="One value per plant-day" />
-            <MiniTile label="Models" value="RF + LSTM" sub="Type-specific sequence models" />
-            <MiniTile label="Evaluation" value="Chronological split" sub="Leakage-free current RF" />
+            <MiniTile label="Models" value="Solar & Wind LSTM" sub="Type-specific sequence models" />
+            <MiniTile label="Evaluation" value="Chronological split" sub="2026 held-out test window" />
           </div>
         </Card>
 
@@ -518,9 +530,9 @@ export default function About() {
             <h2 className="font-display text-lg font-bold text-white">Feature Engineering</h2>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-graphite-300">
-            Daily weather and generation records are transformed into the physical drivers of renewable output. The
-            current Random Forest uses 24 leakage-free inputs; the leaked{' '}
-            <span className="font-mono text-graphite-200">Generation_per_MW</span> feature is excluded.
+            Daily weather and generation records are transformed into the 12 physical drivers used by the Solar and Wind
+            LSTM sequence models (capacity, 5 NASA POWER meteorology fields, cyclic calendar encodings, lagged
+            generation, and 7-day rolling mean).
           </p>
           <div className="mt-4 space-y-3">
             {FEATURE_GROUPS.map((g) => (
@@ -550,8 +562,8 @@ export default function About() {
           eyebrow="Modelling"
           title="Daily Forecasting Models"
           tone="violet"
-          badge={`${MODEL_SUMMARY.length} committed artifacts`}
-          description="Random Forest and type-specific LSTMs are the committed daily models. Metrics come from the API; only MAE is published for the LSTMs."
+          badge={`${MODEL_SUMMARY.length} models`}
+          description="Solar LSTM and Wind LSTM serve live daily forecasts; Solar GraphSAGE + LSTM is an independently evaluated experimental research model."
           actions={
             <Button as={Link} to="/model-performance" variant="ghost" size="sm">
               Open model performance <ArrowRight className="h-3.5 w-3.5" />
@@ -588,16 +600,15 @@ export default function About() {
               <h2 className="font-display text-lg font-bold text-white">Explainability</h2>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-graphite-300">
-              ENERVISION publishes the Random Forest&rsquo;s mean decrease in impurity (Gini importance) so the drivers
-              behind the model are visible. This is not SHAP and not permutation importance; no local attribution or
-              per-prediction contribution is published.
+              ENERVISION provides local SHAP KernelExplainer feature attributions for the serving Solar and Wind LSTM
+              models on the Forecast page, alongside empirical P10/P50/P90 uncertainty intervals.
             </p>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-2">
             {[
-              { icon: Layers, label: 'Impurity importance', body: 'Mean decrease in impurity across the current 24 leakage-free features.', tone: 'brand' },
-              { icon: LineChart, label: 'Provenance separation', body: 'Historical 25-feature values are labelled leakage-affected and non-comparable.', tone: 'wind' },
-              { icon: Target, label: 'Honest limits', body: 'SHAP, permutation importance and per-prediction attribution are not claimed.', tone: 'solar' },
+              { icon: Layers, label: 'LSTM SHAP attributions', body: 'Local KernelExplainer Shapley values for Solar and Wind LSTM point predictions.', tone: 'brand' },
+              { icon: LineChart, label: 'P10 / P50 / P90 intervals', body: '80% prediction intervals calibrated empirically on historical splits.', tone: 'wind' },
+              { icon: Target, label: 'Honest limits', body: 'Persistence weather continuation is disclosed as imputed; future coverage is not guaranteed.', tone: 'solar' },
             ].map((e) => {
               const Ico = e.icon
               return (
@@ -678,27 +689,31 @@ export default function About() {
             <div>
               <h3 className="font-display text-sm font-bold text-white">Statement on results</h3>
               <p className="mt-1 max-w-4xl text-xs leading-relaxed text-graphite-400">
-                In demo mode (the default), every value presented in this interface is clearly labelled{' '}
-                <strong>DEMO / ILLUSTRATIVE DATA — NOT FINAL RESEARCH RESULTS</strong> so that no unverified claim is
-                presented as a research outcome. In live mode the interface instead shows committed backend metrics and
-                daily forecasts — or an explicit error/unavailable state if the API or future weather is missing. It never
-                falls back to demo values, never invents confidence intervals, and never presents the leakage-affected
-                25-feature reference as current production performance.
+                In demo mode, every value presented in this interface is illustrative. In live mode, the interface shows
+                committed backend metrics, Solar/Wind LSTM daily forecasts, SHAP attributions, and P10/P50/P90 intervals —
+                or an explicit unavailable state when future weather is absent. Persistence-based weather continuation is
+                disclosed as imputed rather than a real weather forecast.
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Badge tone="brand" size="sm">
-                  API-ready
+                  {API_MODE === 'live' ? 'Live API Mode' : 'Demo Mode'}
                 </Badge>
-                <span className="font-mono text-[11px] text-graphite-500">set VITE_API_BASE_URL to switch to live data</span>
+                <span className="font-mono text-[11px] text-graphite-500">
+                  {API_MODE === 'live'
+                    ? 'Connected to ENERVISION Flask API'
+                    : 'set VITE_API_BASE_URL to switch to live data'}
+                </span>
               </div>
             </div>
           </div>
         </Card>
 
-        <DemoNotice tone="amber" label="RESULTS PENDING">
-          ENERVISION currently ships demonstration data. Point the frontend at the research backend by setting{' '}
-          <span className="font-mono">VITE_API_BASE_URL</span> — no component changes are required when the final results land.
-        </DemoNotice>
+        {API_MODE !== 'live' ? (
+          <DemoNotice tone="amber" label="DEMO MODE">
+            ENERVISION is running with illustrative demo data. Point the frontend at the Flask backend by setting{' '}
+            <span className="font-mono">VITE_API_BASE_URL</span>.
+          </DemoNotice>
+        ) : null}
       </div>
     </div>
   )

@@ -10,8 +10,8 @@ export default function RadialGauge({
   thickness = 8,
   label,
   sublabel,
-  color = '#2dd4bf',
-  trackColor = 'rgba(148,163,184,0.14)',
+  color = '#5bb526',
+  trackColor = 'rgba(148,163,184,0.22)',
   valueText,
   className = '',
 }) {
@@ -36,14 +36,14 @@ export default function RadialGauge({
             strokeWidth={thickness}
             strokeLinecap="round"
             strokeDasharray={`${dash} ${circ}`}
-            style={{ filter: `drop-shadow(0 0 6px ${color}88)`, transition: 'stroke-dasharray 120ms linear' }}
+            style={{ transition: 'stroke-dasharray 120ms linear' }}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-display text-lg font-bold tabular-nums text-white">
+          <span className="font-display text-lg font-bold tabular-nums text-slate-900">
             {valueText ?? `${Math.round(clamped)}`}
           </span>
-          {sublabel ? <span className="font-mono text-[9px] uppercase tracking-wide text-graphite-500">{sublabel}</span> : null}
+          {sublabel ? <span className="font-mono text-[9px] uppercase tracking-wide text-slate-500">{sublabel}</span> : null}
         </div>
       </div>
       {label ? <span className="eyebrow mt-2 text-center">{label}</span> : null}

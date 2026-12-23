@@ -313,14 +313,14 @@ export default function Plants() {
         <EmptyState icon="Factory" title="No plants available" description="The plant registry returned no assets." />
       ) : view === 'map' ? (
         <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <Card padded={false} className="overflow-hidden">
-            <div className="flex items-center justify-between border-b border-graphite-700/70 px-4 py-3.5">
+          <Card padded={false} accent="brand" className="overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-brand-400/25 bg-brand-400/10 text-brand-300">
+                <span className="flex h-8 w-8 items-center justify-center rounded-md border border-brand-200 bg-brand-50 text-brand-600">
                   <MapPinned className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="font-display text-[15px] font-semibold tracking-tight text-white">
+                  <h3 className="font-display text-[15px] font-bold tracking-tight text-slate-900">
                     Geographic Explorer
                   </h3>
                   <p className="eyebrow">highlighted districts contain matching nodes</p>
@@ -349,32 +349,32 @@ export default function Plants() {
           </Card>
 
           <Card padded={false} className="flex max-h-[680px] flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-graphite-700/70 px-4 py-3.5">
-              <h3 className="font-display text-[15px] font-semibold tracking-tight text-white">Matched Assets</h3>
-              <span className="font-mono text-[11px] text-graphite-400">{filtered.length}</span>
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5">
+              <h3 className="font-display text-[15px] font-bold tracking-tight text-slate-900">Matched Assets</h3>
+              <span className="font-mono text-[11px] text-slate-500">{filtered.length}</span>
             </div>
-            <div className="ev-scroll flex-1 divide-y divide-graphite-800/80 overflow-y-auto">
+            <div className="ev-scroll flex-1 divide-y divide-slate-100 overflow-y-auto">
               {filtered.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => navigate(`/plants/${p.id}`)}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.03]"
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-brand-50/50"
                 >
                   <PlantGlyph type={p.type} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-semibold text-graphite-100">{p.name}</p>
-                    <p className="truncate text-[11px] text-graphite-500">
+                    <p className="truncate text-xs font-semibold text-slate-900">{p.name}</p>
+                    <p className="truncate text-[11px] text-slate-500">
                       {p.district || 'Karnataka'} · {formatPower(p.capacityMW, 0)}
                     </p>
-                    <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-graphite-500">
+                    <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-slate-500">
                       <CalendarDays className="h-2.5 w-2.5" />
                       {p.latestGenerationDate ? formatDate(p.latestGenerationDate) : 'No observed date'}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-mono text-xs font-bold text-white">{formatNumber(p.latestGenerationMU, 2)}</p>
-                    <p className="font-mono text-[10px] text-graphite-500">MU/day</p>
+                    <p className="font-mono text-xs font-bold text-slate-900">{formatNumber(p.latestGenerationMU, 2)}</p>
+                    <p className="font-mono text-[10px] text-slate-500">MU/day</p>
                   </div>
                 </button>
               ))}

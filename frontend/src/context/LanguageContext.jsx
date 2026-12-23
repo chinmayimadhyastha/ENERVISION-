@@ -20,7 +20,7 @@ const TRANSLATIONS = {
     // Hero / Landing
     heroTag: 'KARNATAKA RENEWABLE ENERGY DECISION-SUPPORT PORTAL',
     heroTitle: 'Forecasting Karnataka’s Clean Energy Future',
-    heroSubtitle: 'Plant-wise daily generation forecasts, atmospheric weather intelligence, and machine-learning explainability for Karnataka’s grid operators and policymakers.',
+    heroSubtitle: 'Plant-wise daily solar and wind generation forecasts, meteorological drivers, and SHAP explainability for Karnataka’s grid.',
     exploreForecastsBtn: 'Explore Forecasts',
     viewDashboardBtn: 'View Dashboard',
 

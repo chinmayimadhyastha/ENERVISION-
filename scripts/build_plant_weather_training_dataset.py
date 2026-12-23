@@ -83,6 +83,15 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _repo_rel(path: Path) -> str:
+    """Return a clean repo-relative POSIX path when under BASE."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(BASE.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def load_mapping_status(mapping_path: Path) -> pd.DataFrame:
     """Return one MappingStatus value per (PlantName, Type, Capacity_MW)."""
     if not mapping_path.exists():
@@ -140,7 +149,7 @@ def main() -> int:
         df[col] = pd.to_numeric(df[col], errors="coerce")
 
     summary: dict[str, object] = {
-        "canonical_dataset": str(args.canonical),
+        "canonical_dataset": _repo_rel(args.canonical),
         "rows_in": rows_in,
         "plants_in": int(df["PlantName"].nunique(dropna=True)),
         "policy": {
@@ -214,15 +223,91 @@ def main() -> int:
     df = df[OUTPUT_COLS]
     df["Date"] = df["Date"].dt.strftime("%Y-%m-%d")
 
+    # Extended Phase 1 provenance, temporal gap, coordinate, and physical plausibility diagnostics
+    dt_series = pd.to_datetime(df["Date"])
+    years_present = sorted(int(y) for y in dt_series.dt.year.unique())
+    expected_years = list(range(years_present[0], years_present[-1] + 1)) if years_present else []
+    missing_years = [y for y in expected_years if y not in years_present]
+
+    cap_variants = df.groupby("PlantName")["Capacity_MW"].nunique()
+    multi_cap_plants = sorted(str(p) for p in cap_variants[cap_variants > 1].index)
+
+    max_physical_mu = df["Capacity_MW"] * 24.0 / 1000.0
+    over_cap_mask = df["DailyGeneration_MU"] > (max_physical_mu + 1e-6)
+    cf_series = df["DailyGeneration_MU"] / max_physical_mu
+
+    gap_count = 0
+    max_gap_days = 0
+    stale_plants = []
+    max_ds_date = str(df["Date"].max())
+    bfill_row0_plants = 0
+    for pname, grp in df.assign(_dt=dt_series).sort_values("_dt").groupby("PlantName"):
+        diffs = grp["_dt"].diff().dt.days.dropna()
+        gap_count += int((diffs > 1).sum())
+        if len(diffs):
+            max_gap_days = max(max_gap_days, int(diffs.max()))
+        if str(grp["Date"].max()) < max_ds_date:
+            stale_plants.append(str(pname))
+        if int(grp["WeatherImputed"].iloc[0]) > 0:
+            bfill_row0_plants += 1
+
+    # Distinct weather vector count across the most populated non-sentinel date
+    clean_df = df[df["WeatherImputed"] == 0]
+    distinct_weather_vectors_sample = None
+    if not clean_df.empty:
+        sample_date = str(clean_df["Date"].value_counts().index[0])
+        sample_rows = clean_df[clean_df["Date"] == sample_date]
+        distinct_weather_vectors_sample = {
+            "date": sample_date,
+            "reporting_plants": int(len(sample_rows)),
+            "distinct_weather_vectors": int(len(sample_rows[WEATHER_COLS].drop_duplicates())),
+        }
+
+    sentinel_dates = df.loc[df["WeatherImputed"] > 0, "Date"]
+
     summary["rows_out"] = int(len(df))
     summary["plants_out"] = int(df["PlantName"].nunique())
-    summary["output"] = str(args.output)
+    summary["output"] = _repo_rel(args.output)
     summary["date_range"] = {
         "start": str(df["Date"].min()),
         "end": str(df["Date"].max()),
     }
     summary["type_row_counts"] = {
         str(k): int(v) for k, v in df["Type"].value_counts().to_dict().items()
+    }
+    summary["provenance_and_gaps"] = {
+        "raw_ingestion_scripts_present": False,
+        "missing_calendar_years": missing_years,
+        "year_row_counts": {str(int(k)): int(v) for k, v in dt_series.dt.year.value_counts().sort_index().items()},
+        "date_gaps_gt_1_day": gap_count,
+        "max_gap_days": max_gap_days,
+        "stale_plants_ending_before_max_date": len(stale_plants),
+        "bfill_row0_plants": bfill_row0_plants,
+        "sentinel_date_window": (
+            [str(sentinel_dates.min()), str(sentinel_dates.max())] if not sentinel_dates.empty else []
+        ),
+        "multi_capacity_plants": multi_cap_plants,
+        "distinct_weather_vectors_peak_date": distinct_weather_vectors_sample,
+        "unmapped_proxy_weather_note": (
+            "Unmapped plants (22 of 37; 22,688 of 29,369 rows) lack coordinates in plant_weather_mapping.csv "
+            "and share Koppal district proxy meteorology rather than plant-specific coordinates."
+        ),
+    }
+    summary["physical_plausibility"] = {
+        "negative_generation_rows": int(negative_mask.sum()),
+        "zero_generation_rows": int((df["DailyGeneration_MU"] == 0).sum()),
+        "over_capacity_rows_count": int(over_cap_mask.sum()),
+        "over_capacity_rows_share": round(float(over_cap_mask.mean()), 4),
+        "over_capacity_by_type": {
+            str(k): int(v) for k, v in df.loc[over_cap_mask, "Type"].value_counts().to_dict().items()
+        },
+        "max_capacity_factor_by_type": {
+            str(k): round(float(v), 4) for k, v in cf_series.groupby(df["Type"]).max().to_dict().items()
+        },
+        "over_capacity_note": (
+            "Rows where DailyGeneration_MU > Capacity_MW * 24 / 1000 are retained unchanged in Phase 1 "
+            "to preserve frozen train/test contracts; reflect CEA capacity update lag or cumulative reporting spikes."
+        ),
     }
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

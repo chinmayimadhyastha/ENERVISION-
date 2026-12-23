@@ -6,23 +6,23 @@
  */
 
 export const PALETTE = {
-  brand: '#0f766e',
-  brandDeep: '#047857',
-  solar: '#d97706',
-  solarSoft: '#f59e0b',
-  wind: '#0284c7',
-  windSoft: '#38bdf8',
-  actual: '#0f766e',
-  forecast: '#7c3aed',
-  forecastSoft: '#a78bfa',
+  brand: '#2e6f40',
+  brandDeep: '#1c4628',
+  solar: '#d9822b',
+  solarSoft: '#e4be67',
+  wind: '#2c6e5b',
+  windSoft: '#5ca38e',
+  actual: '#2e6f40',
+  forecast: '#c88a2b',
+  forecastSoft: '#e4be67',
   violet: '#7c3aed',
-  grid: 'rgba(148, 163, 184, 0.22)',
-  axis: '#64748b',
-  tick: '#475569',
-  danger: '#e11d48',
-  warning: '#d97706',
-  success: '#059669',
-  ink: '#0f172a',
+  grid: 'rgba(156, 149, 131, 0.24)',
+  axis: '#6b6a5f',
+  tick: '#4f5147',
+  danger: '#dc2626',
+  warning: '#c88a2b',
+  success: '#2e6f40',
+  ink: '#142118',
 }
 
 export const CHART_MARGIN = { top: 8, right: 12, bottom: 0, left: -10 }
@@ -117,7 +117,6 @@ export const FORECAST_HORIZONS = [
 
 export const FORECAST_MODELS = [
   { value: 'auto', label: 'Auto (LSTM by plant type)' },
-  { value: 'rf', label: 'Random Forest' },
   { value: 'lstm', label: 'LSTM (type-specific)' },
 ]
 

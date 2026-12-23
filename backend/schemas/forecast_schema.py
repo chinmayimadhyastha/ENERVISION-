@@ -15,8 +15,8 @@ from backend.services.feature_builder import WEATHER_FIELDS
 from backend.utils.serialization import iso_date
 
 CONFIDENCE_NOTE = (
-    "No calibrated probabilistic forecasting model exists for these artifacts, so no "
-    "confidence interval or probability is reported by default. The value is null rather than invented."
+    "80% prediction intervals [P10, P50, P90] are provided using empirical or conformal "
+    "calibration on historical data; future coverage is not guaranteed."
 )
 
 
@@ -82,11 +82,40 @@ def serialize_forecast(result, config, include_confidence: bool = False, include
             item["explanation"] = entry.explanation
         forecasts.append(item)
 
+    has_quantiles = bool(forecasts and forecasts[0].get("p10") is not None)
     top_confidence = None
-    confidence_note = CONFIDENCE_NOTE
+    confidence_note = (
+        CONFIDENCE_NOTE
+        if has_quantiles
+        else "No prediction interval is published for this forecast."
+    )
     if include_confidence and forecasts and forecasts[0].get("confidence"):
         top_confidence = forecasts[0]["confidence"]
         confidence_note = top_confidence.get("description", CONFIDENCE_NOTE)
+
+    required_for_request = bool(
+        result.model_family == "random_forest" or result.horizon_days > 1
+    )
+    is_real_forecast = bool(
+        result.status == "ok"
+        and required_for_request
+        and result.provider == "open-meteo"
+    )
+    weather_imputed = bool(
+        result.status == "ok"
+        and required_for_request
+        and result.provider == "persistence_baseline"
+    )
+    if result.provider == "open-meteo" and result.status == "ok" and required_for_request:
+        weather_source_type = "nwp_forecast"
+    elif weather_imputed:
+        weather_source_type = "persistence_baseline_imputed"
+    elif result.status == "ok" and required_for_request:
+        weather_source_type = "observed_historical"
+    elif not required_for_request:
+        weather_source_type = "not_required"
+    else:
+        weather_source_type = "unavailable"
 
     payload = {
         "status": result.status,
@@ -106,12 +135,10 @@ def serialize_forecast(result, config, include_confidence: bool = False, include
         "future_weather": {
             "provider": result.provider,
             "provider_available": result.future_weather_available,
-            "is_forecast": result.status == "ok"
-            and (
-                result.model_family == "random_forest"
-                or result.horizon_days > 1
-            ),
-            "required_for_this_request": bool(result.required_weather),
+            "is_forecast": is_real_forecast,
+            "weather_imputed": weather_imputed,
+            "weather_source_type": weather_source_type,
+            "required_for_this_request": required_for_request,
         },
         "post_processing": _post_processing(result.entries),
         "forecast_count": len(forecasts),

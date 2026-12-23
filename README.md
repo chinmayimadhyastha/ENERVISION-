@@ -477,17 +477,10 @@ These outputs are refreshed whenever the Random Forest training script is execut
 
 ## 🚀 Future Improvements
 
-- Gradient Boosting Regression
-- XGBoost Regression
-- LightGBM Regression
-- CatBoost Regression
-- LSTM-based time-series forecasting
+- Real-time NWP weather integration across all 37 plants (expanding coordinates beyond 15 mapped sites)
+- Production deployment of experimental GraphSAGE + LSTM spatial-temporal forecasting
 - Improved plant-level geographic mapping
-- Real-time weather integration
-- Short-term renewable energy forecasting
-- Interactive renewable energy dashboard
-- Kannada language support
-- Confidence-aware energy predictions
+- Extended multi-language Kannada localization across all dashboard views
 
 ---
 
@@ -496,7 +489,7 @@ These outputs are refreshed whenever the Random Forest training script is execut
 Activate the virtual environment and execute:
 
 ```powershell
-python scripts	rain_random_forest.py
+python scripts/train_random_forest.py
 ```
 
 The script trains the Random Forest model and automatically updates:

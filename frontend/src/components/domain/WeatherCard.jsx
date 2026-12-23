@@ -32,7 +32,7 @@ export default function WeatherCard({ weather, variant = 'compact', className = 
       label: 'Humidity',
       value: valueOrNa(humidity, 0, '%'),
       icon: Droplets,
-      cls: 'text-wind-300',
+      cls: 'text-sky-600',
     },
     {
       key: 'ghi',
@@ -40,7 +40,7 @@ export default function WeatherCard({ weather, variant = 'compact', className = 
       value: valueOrNa(ghi, ghiUnit.includes('kWh') ? 2 : 0),
       unit: ghi === null || ghi === undefined ? '' : ghiUnit,
       icon: Sun,
-      cls: 'text-solar-300',
+      cls: 'text-amber-600',
     },
     {
       key: 'wind',
@@ -48,7 +48,7 @@ export default function WeatherCard({ weather, variant = 'compact', className = 
       value: valueOrNa(windSpeed, 1),
       unit: windSpeed === null || windSpeed === undefined ? '' : 'm/s',
       icon: Wind,
-      cls: 'text-brand-300',
+      cls: 'text-brand-600',
     },
     {
       key: 'pressure',
@@ -56,7 +56,7 @@ export default function WeatherCard({ weather, variant = 'compact', className = 
       value: valueOrNa(pressure, 2),
       unit: pressure === null || pressure === undefined ? '' : 'kPa',
       icon: Gauge,
-      cls: 'text-graphite-300',
+      cls: 'text-slate-600',
     },
   ]
 
@@ -67,27 +67,22 @@ export default function WeatherCard({ weather, variant = 'compact', className = 
       value: formatNumber(rainfall, 1),
       unit: 'mm',
       icon: Droplets,
-      cls: 'text-sky-300',
+      cls: 'text-sky-600',
     })
   }
 
   return (
-    <div className={cx('panel relative overflow-hidden', isFull ? 'p-5' : 'p-4', className)}>
-      <div
-        className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-wind-400/10 blur-3xl"
-        aria-hidden
-      />
-
+    <div className={cx('relative overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm', isFull ? 'p-5' : 'p-4', className)}>
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="eyebrow">{periodLabel}</p>
-          <p className="mt-1 truncate font-display text-sm font-bold text-white">{title}</p>
-          <p className="text-[11px] text-graphite-400">
+          <p className="mt-1 truncate font-display text-sm font-bold text-slate-900">{title}</p>
+          <p className="text-[11px] text-slate-500">
             {date ? formatDate(date) : 'Date unavailable'}
             {condition ? ` · ${condition}` : ''}
           </p>
         </div>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-graphite-700 bg-graphite-900/70 text-solar-300">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-amber-200 bg-amber-50 text-amber-600">
           <WeatherConditionIcon condition={condition} className="h-5 w-5" />
         </span>
       </div>

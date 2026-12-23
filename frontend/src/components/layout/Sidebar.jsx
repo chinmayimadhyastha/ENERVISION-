@@ -6,7 +6,6 @@ import {
   Info,
   LayoutDashboard,
   LineChart,
-  ShieldCheck,
   X,
 } from 'lucide-react'
 import { cx } from '../../utils/format.js'
@@ -19,8 +18,8 @@ export default function Sidebar({ open, onClose }) {
 
   const navItems = [
     { to: '/', label: t('navOverview'), icon: LayoutDashboard, end: true },
-    { to: '/forecast', label: t('navForecast'), icon: LineChart },
     { to: '/plants', label: t('navPlants'), icon: Factory },
+    { to: '/forecast', label: t('navForecast'), icon: LineChart },
     { to: '/analytics', label: t('navAnalytics'), icon: BarChart3 },
     { to: '/model-performance', label: t('navModels'), icon: BrainCircuit },
     { to: '/about', label: t('navAbout'), icon: Info },
@@ -31,7 +30,7 @@ export default function Sidebar({ open, onClose }) {
       <div
         onClick={onClose}
         className={cx(
-          'fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-300 lg:hidden',
+          'fixed inset-0 z-40 bg-[#0c1c13]/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden',
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
         aria-hidden
@@ -39,46 +38,27 @@ export default function Sidebar({ open, onClose }) {
 
       <aside
         className={cx(
-          'fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-slate-200 bg-white transition-transform duration-300 ease-in-out lg:translate-x-0 shadow-sm',
+          'fixed inset-y-0 left-0 z-50 flex w-[232px] flex-col bg-[#142c1f] text-white transition-transform duration-300 ease-in-out lg:translate-x-0 shadow-lg',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="relative flex items-center justify-between border-b border-slate-100 px-4 py-4">
-          <Logo />
+        {/* Top Brand */}
+        <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+          <NavLink to="/" onClick={onClose}>
+            <Logo darkBg />
+          </NavLink>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+            className="rounded-md p-1.5 text-[#9ab8a3] transition-colors hover:bg-white/10 hover:text-white lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Telemetry card */}
-        <div className="mx-3 mt-3 rounded-lg border border-emerald-100 bg-emerald-50/60 p-3">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-900">
-              State Grid Status
-            </span>
-            <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-              {API_MODE === 'live' ? 'Live' : 'Cached'}
-            </span>
-          </div>
-          <p className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] font-medium text-emerald-800">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-            37 Assets Online
-          </p>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-emerald-200/60">
-            <div className="h-full w-[88%] rounded-full bg-emerald-600" />
-          </div>
-        </div>
-
-        {/* Navigation menu */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Decision Support
-          </p>
+        {/* Navigation Links */}
+        <nav className="relative z-10 flex-1 overflow-y-auto px-3 py-5 space-y-1.5" aria-label="Sidebar navigation">
           {navItems.map((item) => {
             const Icon = item.icon
             return (
@@ -89,10 +69,10 @@ export default function Sidebar({ open, onClose }) {
                 onClick={onClose}
                 className={({ isActive }) =>
                   cx(
-                    'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-semibold transition-all duration-150',
+                    'group flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-[13px] font-semibold transition-all duration-150 keep-white',
                     isActive
-                      ? 'bg-emerald-50 text-emerald-900 shadow-sm border border-emerald-200/60'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                      ? 'bg-[#2e6f40] text-white shadow-sm'
+                      : 'text-[#c8d8cc] hover:bg-[#1e3f2d] hover:text-white',
                   )
                 }
               >
@@ -100,14 +80,11 @@ export default function Sidebar({ open, onClose }) {
                   <>
                     <Icon
                       className={cx(
-                        'h-4 w-4 shrink-0 transition-colors',
-                        isActive ? 'text-emerald-700' : 'text-slate-400 group-hover:text-slate-600',
+                        'h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105',
+                        isActive ? 'text-[#f8d468]' : 'text-[#8fb099] group-hover:text-white',
                       )}
                     />
                     <span className="truncate">{item.label}</span>
-                    {isActive ? (
-                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                    ) : null}
                   </>
                 )}
               </NavLink>
@@ -115,13 +92,25 @@ export default function Sidebar({ open, onClose }) {
           })}
         </nav>
 
-        {/* Footer info in sidebar */}
-        <div className="border-t border-slate-100 p-3">
-          <div className="rounded-lg bg-slate-50 p-2.5 text-[11px] text-slate-500">
-            <p className="font-semibold text-slate-700">Department of Energy</p>
-            <p className="mt-0.5 text-[10.5px]">Government of Karnataka</p>
-            <p className="mt-1 font-mono text-[9.5px] text-slate-400">ENERVISION Platform v2.0</p>
+        {/* Bottom Status + Subtle Golden Wave Accent */}
+        <div className="relative overflow-hidden border-t border-white/10 px-4 py-4">
+          <svg
+            viewBox="0 0 240 60"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 w-full opacity-35"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M0 45 Q 70 15 150 38 T 240 24" fill="none" stroke="#c88a2b" strokeWidth="1.5" />
+            <path d="M0 54 Q 90 28 170 46 T 240 34" fill="none" stroke="#e4be67" strokeWidth="1" opacity="0.6" />
+          </svg>
+          <div className="relative z-10 flex items-center justify-between text-[11px]">
+            <span className="font-mono text-[#9ab8a3]">Karnataka Grid</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#d7eadc]">
+              <span className={cx('h-1.5 w-1.5 rounded-full', API_MODE === 'live' ? 'bg-[#6eb863]' : 'bg-[#d9a43c]')} />
+              {API_MODE === 'live' ? 'Live' : 'Demo'}
+            </span>
           </div>
+          <p className="relative z-10 mt-1 text-[10px] text-[#7c9b86]">37 Assets · MU/day Contract</p>
         </div>
       </aside>
     </>

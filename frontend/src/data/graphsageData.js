@@ -79,7 +79,7 @@ export const GRAPHSAGE_EXPERIMENT_BENCHMARK = [
     testR2: 0.8641,
     testMAE: 0.1446,
     testRMSE: 0.2365,
-    status: 'Best Accuracy 🏆',
+    status: 'Experimental · Offline Research',
     isWinner: true,
   },
 ]
